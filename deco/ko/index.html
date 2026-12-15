@@ -20,13 +20,14 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&display=swap" />
 <link rel="stylesheet" href="../app.css" />
 </head>
 <body>
 <main>
 <section class="editor" aria-label="editor">
   <div class="topbar">
-    <a class="brand" href="../../"><img src="../logo.png" alt="" width="30" height="30" />Avaticon</a>
+    <a class="brand" href="../../"><img src="../logo.png" alt="" width="34" height="34" />Avaticon</a>
     <span class="spacer"></span>
     <button class="ic" id="btnUndo" data-tt="undo">↶</button>
     <button class="ic" id="btnRedo" data-tt="redo">↷</button>
@@ -41,12 +42,18 @@
     <button class="tool" id="btnSticker"><span class="ti">🙂</span><span data-t="sticker"></span></button>
     <button class="tool" id="btnSymbol"><span class="ti">✧</span><span data-t="symbols"></span></button>
     <button class="tool" id="btnText"><span class="ti">Aa</span><span data-t="text"></span></button>
+    <button class="tool" id="btnFrame"><span class="ti">🔲</span><span data-t="frame"></span></button>
+    <button class="tool" id="btnCollage"><span class="ti">▦</span><span data-t="collage"></span></button>
     <button class="tool" id="btnRatio"><span class="ti">▭</span><span data-t="ratio"></span></button>
     <button class="tool" id="btnBg"><span class="ti">🎨</span><span data-t="bg"></span></button>
   </div>
   <div class="itembar hidden" id="itembar">
     <button class="ic done" id="btnDone" aria-label="OK">✓</button>
     <button class="ic" id="btnEdit" data-t="edit" style="display:none"></button>
+    <button class="ic" id="btnFramePhoto" data-t="photo" style="display:none"></button>
+    <button class="ic" id="btnFrameSticker" data-t="sticker" style="display:none"></button>
+    <button class="ic" id="btnFrameStyle" data-t="style" style="display:none"></button>
+    <button class="ic" id="btnFrameAdjust" data-t="adjust" style="display:none"></button>
     <button class="ic" id="btnDel" data-t="del"></button>
     <button class="ic" id="btnDup" data-t="dup"></button>
     <button class="ic" id="btnFlip" data-t="flip"></button>
@@ -67,13 +74,14 @@
   <h3>정말 무료인가요?</h3><p>네. 가입 없이 무료로 쓰고, 저장한 이미지에 워터마크도 들어가지 않아요.</p>
   <h3>내 사진이 서버로 올라가나요?</h3><p>아니요. 사진은 기기(브라우저) 안에서만 처리되고 어디에도 올라가지 않아요.</p>
   <h3>휴대폰에서도 되나요?</h3><p>네. 안드로이드와 아이폰 브라우저에서 두 손가락으로 확대·회전하며 꾸밀 수 있어요.</p>
-  <h3>어떤 꾸미기를 할 수 있나요?</h3><p>하트·별·리본 같은 귀여운 무료 스티커, 특수문자(카오모지), 손글씨 글꼴 글자와 말풍선을 쓸 수 있어요. 프레임과 콜라주도 곧 추가돼요.</p>
+  <h3>어떤 꾸미기를 할 수 있나요?</h3><p>하트·별·리본 같은 귀여운 무료 스티커, 특수문자(카오모지), 손글씨 글꼴 글자와 말풍선, 하트·별·폴라로이드 사진 프레임과 콜라주를 쓸 수 있어요.</p>
   <p><a class="back" href="../../">← 아바티콘 앱 소개 보기</a></p>
   <p class="langs">다른 언어: <a href="../en/" hreflang="en">English</a> <a href="../ja/" hreflang="ja">日本語</a></p>
 </article>
 </main>
 <div class="sheet-back" id="sheetBack"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" role="status"></div>
+<script src="../frame.js"></script>
 <script src="../app.js"></script>
 <script type="module" src="../fb.js"></script>
 </body>

@@ -1,4 +1,4 @@
-/* 아바티콘 무료 사꾸 편집기 — 1단계 뼈대 + 2단계 재료(스티커 · 특수문자 · 글자) */
+/* 아바티콘 무료 사꾸 편집기 — 1단계 뼈대 + 2단계 재료(스티커 · 특수문자 · 글자) + 3a 프레임 · 콜라주 */
 :root {
   --pink: #ff4fa3;
   --bar: rgba(0, 0, 0, .55);
@@ -31,8 +31,10 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .itembar .ic { background: none; }
 .itembar .done { color: var(--pink); font-size: 20px; font-weight: 700; }
 .itembar.hidden, .addbar.hidden { display: none; }
-.topbar .brand { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; font-size: 15px; padding-left: 2px; text-decoration: none; }
-.topbar .brand img { width: 30px; height: 30px; border-radius: 8px; }
+/* 로고: 홍보 페이지와 같은 모양 (둥근 아이콘 + Fredoka 글자) */
+.topbar .brand, .topbar .brand:visited { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; padding-left: 2px;
+  font-family: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 700; font-size: 20px; letter-spacing: .2px; }
+.topbar .brand img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; box-shadow: 0 4px 12px rgba(255, 79, 163, .35); }
 
 /* 아무것도 안 골랐을 때: 넣기 도구 */
 .addbar { display: flex; justify-content: space-around; background: #111; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); overflow-x: auto; scrollbar-width: none; }
@@ -87,3 +89,13 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .about .langs { margin-top: 36px; font-size: 14px; color: var(--muted); }
 .about .langs a { color: var(--pink); margin-right: 12px; }
 .about .back { display: inline-block; margin-top: 8px; color: var(--pink); }
+
+/* 3a 프레임 · 콜라주 */
+.swatch.none { background: #f3f3f3; color: #333; font-size: 15px; }
+.chip.icon { padding: 6px; display: inline-flex; align-items: center; justify-content: center; }
+.chip.icon canvas { width: 34px; height: 34px; display: block; }
+.preview.tallpv { height: 150px; }
+.preview.tallpv .pvimg { max-height: 136px; }
+.colgrid { display: flex; flex-wrap: wrap; gap: 10px; }
+.colcell { padding: 2px; background: #ddd; border-radius: 6px; line-height: 0; }
+.colcell canvas { width: 41px; height: 72px; display: block; border-radius: 4px; }
