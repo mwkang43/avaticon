@@ -345,7 +345,7 @@
   /** build(row, sheet): row = 칩 줄. tall = 높이 고정(안에서 넘김) */
   function openSheet(title, build, tall) {
     sheet.innerHTML = '';
-    sheet.className = 'sheet' + (tall ? ' tall' : '');
+    sheet.className = 'sheet' + (tall ? ' tall' + (tall === 'short' ? ' short' : '') : '');
     if (title) sheet.appendChild(el('h3', null, title));
     const row = el('div', 'chips'); sheet.appendChild(row);
     build(row, sheet);
@@ -509,7 +509,7 @@
       tabs.forEach(([icon], i) => { const c = el('button', 'chip', icon); c.onclick = () => show(i); row.appendChild(c); });
       show(0);
     });
-  }, true);
+  }, 'short');
   /** 흰 글자 + 검은 테두리(어떤 사진 위에서도 보임), 기본 글꼴(특수문자가 가장 많이 들어 있음) — 앱과 같음 */
   function addSymbol(s) {
     store.set(RECENT_SYM, [s, ...store.get(RECENT_SYM, []).filter((x) => x !== s)].slice(0, MAX_RECENT_SYM));

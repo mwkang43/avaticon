@@ -31,7 +31,8 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .itembar .ic { background: none; }
 .itembar .done { color: var(--pink); font-size: 20px; font-weight: 700; }
 .itembar.hidden, .addbar.hidden { display: none; }
-.topbar .brand { color: #fff; font-weight: 700; font-size: 15px; padding-left: 4px; }
+.topbar .brand { display: inline-flex; align-items: center; gap: 8px; color: #fff; font-weight: 700; font-size: 15px; padding-left: 2px; text-decoration: none; }
+.topbar .brand img { width: 30px; height: 30px; border-radius: 8px; }
 
 /* 아무것도 안 골랐을 때: 넣기 도구 */
 .addbar { display: flex; justify-content: space-around; background: #111; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); overflow-x: auto; scrollbar-width: none; }
@@ -43,7 +44,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 /* 아래에서 올라오는 선택 창 */
 .sheet-back { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 20; }
 .sheet-back.open { display: block; }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 70dvh; overflow-y: auto; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; margin: 0 auto; max-width: 720px; background: #fff; border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 70dvh; overflow-y: auto; }
 .sheet h3 { margin: 0 0 12px; font-size: 16px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { padding: 10px 16px; border-radius: 22px; background: #f2f2f4; font-size: 15px; }
@@ -55,14 +56,14 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .hrow .swatch { flex: none; }
 
 /* 높이 고정 창 (스티커 · 특수문자): 위 칩 줄은 그대로, 아래 목록만 넘김 */
-.sheet.tall { height: 72dvh; display: flex; flex-direction: column; overflow: hidden; }
-.grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-content: start; }
-@media (min-width: 600px) { .grid { grid-template-columns: repeat(6, 1fr); } }
-.cell { aspect-ratio: 1; background: #f6f6f8; border-radius: 10px; padding: 6px; display: flex; align-items: center; justify-content: center; }
+.sheet.tall { height: 60dvh; display: flex; flex-direction: column; overflow: hidden; }
+.grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; align-content: start; }
+.cell { aspect-ratio: 1; max-width: 80px; width: 100%; justify-self: center; background: #f6f6f8; border-radius: 10px; padding: 6px; display: flex; align-items: center; justify-content: center; }
 .cell img { width: 100%; height: 100%; object-fit: contain; }
 .note { color: var(--muted); font-size: 14px; grid-column: 1 / -1; }
-.symlist { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
-.sym { height: 56px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px #ddd; font-size: 17px; color: #000; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 6px; }
+.sheet.short { height: 50dvh; }
+.symlist { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; align-content: start; }
+.sym { height: 44px; min-width: 0; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px #ddd; font-size: 15px; color: #000; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 6px; }
 
 /* 글자 편집 */
 .txt { width: 100%; font: inherit; font-size: 20px; padding: 10px 12px; border: 0; border-radius: 10px; background: #ededed; resize: none; color: #000; }
