@@ -1,38 +1,63 @@
 /*
- * 아바티콘 무료 사꾸 편집기 — 1단계 뼈대 (2026-12-15)
+ * 아바티콘 무료 사꾸 편집기
+ *  1단계 (2026-12-15) 뼈대
  *  - 캔버스 9:16 · 4:5 · 1:1, 단색 배경, 내 사진 넣기(기기 안에서만, 서버로 안 올림)
  *  - 끌기 · 두 손가락 확대/회전 · ⟳ 손잡이(한 손가락 회전+크기) · 0/90/180/270° 근처 맞춤
  *  - 고른 상자 안을 누르면 선택 유지, ✓로 선택 풀기 (앱 v18과 같음)
  *  - 삭제 · 복제 · 좌우 반전 · 레이어 순서, 되돌리기 30단계
  *  - 저장: 가로 1080px JPG (내려받기 / iPhone은 공유 시트)
- *  외부 라이브러리 없음 (캔버스 직접 그림)
+ *  2단계 (2026-12-15) 재료
+ *  - 무료 스티커: Storage deco/free/index.json (묶음 · 그림체 칩, 🕘 최근)
+ *  - 특수문자: Storage deco/free/symbols.json (못 받으면 아래 기본 목록) → 흰 글자 + 검은 테두리 글자 항목
+ *  - 글자 + 말풍선: 앱 DecoText와 같은 그리기 (글꼴 · 색 13 · 외곽선 · 라벨 · 말풍선 5종 · 꼬리 · 정렬)
+ *  외부 라이브러리 없음 (캔버스 직접 그림). Firebase는 fb.js(모듈)가 window.decoFB로 제공
  */
 (() => {
   'use strict';
 
-  // ---------- 문구 (ko · en · ja) ----------
+  // ---------- 문구 (ko · en · ja, 앱 strings와 같은 말) ----------
   const STR = {
     ko: {
       photo: '사진', ratio: '비율', bg: '배경', save: '저장', undo: '되돌리기', redo: '다시',
       del: '삭제', dup: '복제', flip: '반전', front: '맨 앞', forward: '앞으로', backward: '뒤로', back: '맨 뒤',
-      ratioTitle: '캔버스 비율', bgTitle: '배경 색', emptyHint: '위쪽 📷 사진으로 꾸미기를 시작하세요',
+      ratioTitle: '캔버스 비율', bgTitle: '배경 색', emptyHint: '아래 📷 사진이나 🙂 스티커로 꾸미기를 시작하세요',
       saved: '저장했어요', saveFail: '저장하지 못했어요. 다시 시도해 주세요.', loadFail: '사진을 불러오지 못했어요',
       leave: '꾸민 내용이 사라져요. 나갈까요?', ratio916: '9:16 스토리', ratio45: '4:5 게시물', ratio11: '1:1 정사각형',
+      sticker: '스티커', symbols: '특수문자', text: '텍스트', edit: '편집', all: '전체', recent: '최근',
+      font: '글꼴', color: '색상', outline: '외곽선', background: '배경', tail: '꼬리', tailStyle: '꼬리 모양', fill: '채우기', align: '정렬',
+      ok: '확인', textHint: '여기에 입력', loading: '불러오는 중…', stickerFail: '스티커를 불러오지 못했어요', retry: '다시 시도',
     },
     en: {
       photo: 'Photo', ratio: 'Ratio', bg: 'Background', save: 'Save', undo: 'Undo', redo: 'Redo',
       del: 'Delete', dup: 'Duplicate', flip: 'Flip', front: 'Front', forward: 'Forward', backward: 'Backward', back: 'Back',
-      ratioTitle: 'Canvas ratio', bgTitle: 'Background color', emptyHint: 'Tap 📷 Photo at the top to start decorating',
+      ratioTitle: 'Canvas ratio', bgTitle: 'Background color', emptyHint: 'Tap 📷 Photo or 🙂 Stickers below to start decorating',
       saved: 'Saved', saveFail: "Couldn't save. Please try again.", loadFail: "Couldn't load the photo",
       leave: 'Your design will be lost. Leave?', ratio916: '9:16 Story', ratio45: '4:5 Post', ratio11: '1:1 Square',
+      sticker: 'Stickers', symbols: 'Symbols', text: 'Text', edit: 'Edit', all: 'All', recent: 'Recent',
+      font: 'Font', color: 'Color', outline: 'Outline', background: 'Background', tail: 'Tail', tailStyle: 'Tail shape', fill: 'Fill', align: 'Align',
+      ok: 'OK', textHint: 'Type here', loading: 'Loading…', stickerFail: "Couldn't load stickers", retry: 'Try again',
     },
     ja: {
       photo: '写真', ratio: '比率', bg: '背景', save: '保存', undo: '元に戻す', redo: 'やり直し',
       del: '削除', dup: '複製', flip: '反転', front: '最前面', forward: '前へ', backward: '後ろへ', back: '最背面',
-      ratioTitle: 'キャンバスの比率', bgTitle: '背景色', emptyHint: '上の 📷 写真 からデコを始めましょう',
+      ratioTitle: 'キャンバスの比率', bgTitle: '背景色', emptyHint: '下の 📷 写真 か 🙂 スタンプ からデコを始めましょう',
       saved: '保存しました', saveFail: '保存できませんでした。もう一度お試しください。', loadFail: '写真を読み込めませんでした',
       leave: 'デコした内容が消えます。移動しますか？', ratio916: '9:16 ストーリー', ratio45: '4:5 投稿', ratio11: '1:1 正方形',
+      sticker: 'スタンプ', symbols: '記号', text: 'テキスト', edit: '編集', all: 'すべて', recent: '最近',
+      font: 'フォント', color: 'カラー', outline: '枠線', background: '背景', tail: 'しっぽ', tailStyle: 'しっぽの形', fill: '塗りつぶし', align: '配置',
+      ok: '確認', textHint: 'ここに入力', loading: '読み込み中…', stickerFail: 'スタンプを読み込めませんでした', retry: '再試行',
     },
+  };
+  // 묶음 · 그림체 이름 (앱 deco_pack_* · deco_style_* 와 같음). 없는 묶음은 index.json의 name → id
+  const PACKS = {
+    ko: { heart: '하트', star: '별 & 반짝이', fruit: '과일', animal: '귀여운 동물', flower: '꽃 & 식물', dessert: '베이커리 & 디저트', drink: '음료 & 간식', doll: '봉제인형', balloon: '풍선', fashion: '패션', accessory: '액세서리', beauty: '뷰티', cozy: '포근한 일상', device: '기기 & 가젯', music: '음악', art: '미술용품', stationery: '책 & 문구', celebrate: '축하 & 편지', sea: '바다', jewel: '리본, 보석 & 왕관', wing: '날개 & 천사', sky: '하늘 & 날씨', face: '표정', life: '일상', bubble: '말풍선 & 라벨', season: '계절 & 기념일', vehicle: '탈것' },
+    en: { heart: 'Hearts', star: 'Stars & Sparkles', fruit: 'Fruits', animal: 'Cute Animals', flower: 'Flowers & Plants', dessert: 'Bakery & Desserts', drink: 'Drinks & Snacks', doll: 'Plush Dolls', balloon: 'Balloons', fashion: 'Fashion', accessory: 'Accessories', beauty: 'Beauty', cozy: 'Cozy', device: 'Gadgets', music: 'Music', art: 'Art Supplies', stationery: 'Books & Stationery', celebrate: 'Celebrations & Letters', sea: 'Sea', jewel: 'Ribbons, Jewels & Crowns', wing: 'Wings & Angels', sky: 'Sky & Weather', face: 'Faces', life: 'Everyday', bubble: 'Speech Bubbles & Labels', season: 'Seasons & Holidays', vehicle: 'Vehicles' },
+    ja: { heart: 'ハート', star: '星・キラキラ', fruit: 'フルーツ', animal: 'かわいい動物', flower: '花・植物', dessert: 'ベーカリー・スイーツ', drink: 'ドリンク・おやつ', doll: 'ぬいぐるみ', balloon: '風船', fashion: 'ファッション', accessory: 'アクセサリー', beauty: 'ビューティー', cozy: 'ほっこり', device: 'ガジェット', music: '音楽', art: '画材', stationery: '本・文房具', celebrate: 'お祝い・手紙', sea: '海', jewel: 'リボン・宝石・王冠', wing: '翼・天使', sky: '空・天気', face: 'フェイス', life: '日常', bubble: '吹き出し・ラベル', season: '季節・イベント', vehicle: '乗り物' },
+  };
+  const STYLES = {
+    ko: { puffy: '퍼피', doodle: '두들', pixel: '픽셀', chrome: '크롬', neon: '네온', photo: '실사', opal: '오팔', gem: '젬', kawaii: '귀여운' },
+    en: { puffy: 'Puffy', doodle: 'Doodle', pixel: 'Pixel', chrome: 'Chrome', neon: 'Neon', photo: 'Real', opal: 'Opal', gem: 'Gem', kawaii: 'Cute' },
+    ja: { puffy: 'パフィー', doodle: 'ドゥードル', pixel: 'ピクセル', chrome: 'クローム', neon: 'ネオン', photo: 'リアル', opal: 'オパール', gem: 'ジェム', kawaii: 'かわいい' },
   };
   const LANG = (document.documentElement.lang || 'en').slice(0, 2);
   const T = STR[LANG] || STR.en;
@@ -56,6 +81,13 @@
   // 문구 채우기 (data-t="키")
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t] || el.textContent; });
   document.querySelectorAll('[data-tt]').forEach((el) => { el.title = T[el.dataset.tt] || ''; el.setAttribute('aria-label', el.title); });
+
+  // 기기 저장 (사생활 보호 창 등에서 막혀도 동작하게)
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* 무시 */ } },
+  };
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 
   // ---------- 그리기 ----------
   function fit() {
@@ -126,6 +158,8 @@
     }
     $('emptyHint').style.display = st.items.length ? 'none' : 'flex';
     $('itembar').classList.toggle('hidden', !st.sel);
+    $('addbar').classList.toggle('hidden', !!st.sel);
+    $('btnEdit').style.display = st.sel && st.sel.spec ? '' : 'none';
     $('btnUndo').disabled = !undoStack.length;
     $('btnRedo').disabled = !redoStack.length;
   }
@@ -154,7 +188,7 @@
     const files = [...fileIn.files];
     fileIn.value = '';
     for (const f of files) {
-      try { addImage(await loadImage(f)); } catch (e) { toast(T.loadFail); }
+      try { addImage(await loadImage(f), 'photo'); } catch (e) { toast(T.loadFail); }
     }
   };
   function loadImage(file) {                        // 긴 변 2048px로 줄여서 메모리 아낌
@@ -173,11 +207,16 @@
       im.src = url;
     });
   }
-  function addImage(img) {
+  /** kind: photo · sticker · text (앱 addItem과 같은 처음 크기) */
+  function addImage(img, kind, spec) {
     const before = snap();
     const w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
-    const s = Math.min(W * 0.8 / w, H * 0.6 / h);
-    const it = { img, w, h, x: W / 2, y: H / 2, s, r: 0, flip: false };
+    const s = kind === 'photo' ? Math.min(W * 0.8 / w, H * 0.6 / h)
+      : kind === 'text' ? Math.min(W * 0.7 / w, H * 0.3 / h)
+      : W * 0.4 / Math.max(w, h);
+    const off = kind === 'photo' ? 0 : (st.items.filter((x) => x.kind !== 'photo').length % 5) * 24;   // 연달아 넣으면 조금씩 비켜서
+    const it = { img, w, h, x: W / 2 + off, y: H / 2 + off, s, r: 0, flip: false, kind };
+    if (spec) it.spec = spec;
     st.items.push(it);
     st.sel = it;
     commit(before);
@@ -269,6 +308,8 @@
   }
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
+  // 글자 항목을 두 번 누르면 편집
+  cv.addEventListener('dblclick', () => { if (st.sel && st.sel.spec) openTextEditor(st.sel); });
 
   // 마우스 휠 = 확대/축소 (PC)
   cv.addEventListener('wheel', (e) => {
@@ -283,9 +324,10 @@
     draw();
   }, { passive: false });
 
-  // ---------- 아래 도구줄 ----------
+  // ---------- 아래 도구줄 (고른 항목) ----------
   function act(fn) { return () => { if (!st.sel) return; const before = snap(); fn(st.sel); commit(before); }; }
   $('btnDone').onclick = () => { st.sel = null; draw(); };
+  $('btnEdit').onclick = () => { if (st.sel && st.sel.spec) openTextEditor(st.sel); };
   $('btnDel').onclick = act((it) => { st.items.splice(st.items.indexOf(it), 1); st.sel = null; });
   $('btnDup').onclick = act((it) => { const c = { ...it, x: it.x + 40, y: it.y + 40 }; st.items.splice(st.items.indexOf(it) + 1, 0, c); st.sel = c; });
   $('btnFlip').onclick = act((it) => { it.flip = !it.flip; });
@@ -298,13 +340,15 @@
   $('btnBackward').onclick = move((i) => Math.max(0, i - 1));
   $('btnBack').onclick = move(() => 0);
 
-  // ---------- 비율 · 배경 ----------
+  // ---------- 아래에서 올라오는 창 ----------
   const sheetBack = $('sheetBack'), sheet = $('sheet');
-  function openSheet(title, build) {
+  /** build(row, sheet): row = 칩 줄. tall = 높이 고정(안에서 넘김) */
+  function openSheet(title, build, tall) {
     sheet.innerHTML = '';
-    const h = document.createElement('h3'); h.textContent = title; sheet.appendChild(h);
-    const row = document.createElement('div'); row.className = 'chips'; sheet.appendChild(row);
-    build(row);
+    sheet.className = 'sheet' + (tall ? ' tall' : '');
+    if (title) sheet.appendChild(el('h3', null, title));
+    const row = el('div', 'chips'); sheet.appendChild(row);
+    build(row, sheet);
     sheetBack.classList.add('open');
   }
   const closeSheet = () => sheetBack.classList.remove('open');
@@ -312,8 +356,7 @@
 
   $('btnRatio').onclick = () => openSheet(T.ratioTitle, (row) => {
     [['916', T.ratio916], ['45', T.ratio45], ['11', T.ratio11]].forEach(([k, label]) => {
-      const b = document.createElement('button');
-      b.className = 'chip' + (st.ratio === k ? ' on' : ''); b.textContent = label;
+      const b = el('button', 'chip' + (st.ratio === k ? ' on' : ''), label);
       b.onclick = () => {
         closeSheet();
         if (st.ratio === k) return;
@@ -327,12 +370,472 @@
   });
   $('btnBg').onclick = () => openSheet(T.bgTitle, (row) => {
     BG_COLORS.forEach((c) => {
-      const b = document.createElement('button');
-      b.className = 'swatch' + (st.bg === c ? ' on' : ''); b.style.background = c; b.setAttribute('aria-label', c);
+      const b = el('button', 'swatch' + (st.bg === c ? ' on' : '')); b.style.background = c; b.setAttribute('aria-label', c);
       b.onclick = () => { closeSheet(); if (st.bg === c) return; const before = snap(); st.bg = c; commit(before); };
       row.appendChild(b);
     });
   });
+
+  // ---------- Firebase (fb.js가 준비되면) ----------
+  const fbReady = new Promise((ok) => {
+    if (window.decoFB) return ok(window.decoFB);
+    window.addEventListener('decofb', () => ok(window.decoFB), { once: true });
+  });
+  /** fb.js를 못 불러오면(차단 · 오프라인) 기다리지 않고 실패 */
+  const withFB = (ms) => Promise.race([fbReady, new Promise((_, no) => setTimeout(() => no(new Error('fb timeout')), ms))]);
+
+  // ---------- 무료 스티커 ----------
+  const RECENT_STK = 'deco_recent_stickers', MAX_RECENT_STK = 24;
+  let stkIndex = null, stkLoading = null;
+  let pickPack = null, pickStyle = null;
+  const imgCache = new Map();                       // 스티커 id → 받은 그림
+
+  function loadIndex() {
+    if (stkIndex) return Promise.resolve(stkIndex);
+    if (!stkLoading) {
+      stkLoading = withFB(15000).then((fb) => fb.json('deco/free/index.json')).then((o) => {
+        const items = (o.items || []).map((x) => ({ id: x.id, pack: x.p, style: x.s, tk: x.tk || '', tt: x.tt || '' }));
+        stkIndex = { base: o.base, styles: o.styles || [], packs: o.packs || [], items, byId: new Map(items.map((x) => [x.id, x])) };
+        return stkIndex;
+      }).finally(() => { stkLoading = null; });
+    }
+    return stkLoading;
+  }
+  const stkUrl = (ix, e) => `${ix.base}${encodeURIComponent(`deco/free/${e.pack}/${e.id}.webp`)}?alt=media&token=${e.tk}`;
+  const thumbUrl = (ix, e) => `${ix.base}${encodeURIComponent(`deco/free/thumb/${e.id}.webp`)}?alt=media&token=${e.tt}`;
+  const packLabel = (p) => (PACKS[LANG] || PACKS.en)[p.id] || (p.name && (p.name[LANG] || p.name.en)) || p.id;
+  const styleLabel = (s) => (STYLES[LANG] || STYLES.en)[s] || s;
+
+  function loadRemote(url) {                        // 캔버스로 저장할 수 있게 CORS로 받음
+    return new Promise((ok, fail) => {
+      const im = new Image();
+      im.crossOrigin = 'anonymous';
+      im.onload = () => ok(im);
+      im.onerror = fail;
+      im.src = url;
+    });
+  }
+  async function addSticker(ix, e) {
+    try {
+      let im = imgCache.get(e.id);
+      if (!im) { toast(T.loading); im = await loadRemote(stkUrl(ix, e)); imgCache.set(e.id, im); }
+      addImage(im, 'sticker');
+      hideToast();
+      store.set(RECENT_STK, [e.id, ...store.get(RECENT_STK, []).filter((x) => x !== e.id)].slice(0, MAX_RECENT_STK));
+    } catch (err) { toast(T.stickerFail); }
+  }
+
+  $('btnSticker').onclick = () => openSheet(null, (row, sh) => {
+    row.className = 'hrow';
+    const styleRow = el('div', 'hrow'); sh.appendChild(styleRow);
+    const grid = el('div', 'grid'); sh.appendChild(grid);
+    grid.appendChild(el('p', 'note', T.loading));
+    loadIndex().then((ix) => {
+      const RECENT = '__recent';
+      const recent = store.get(RECENT_STK, []).map((id) => ix.byId.get(id)).filter(Boolean);
+      const packIds = ix.packs.map((p) => p.id).filter((id) => ix.items.some((e) => e.pack === id));
+      const tabs = (recent.length ? [RECENT] : []).concat(packIds);
+      if (!tabs.includes(pickPack)) pickPack = recent.length ? RECENT : packIds[0];
+      const show = () => {
+        row.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.k === pickPack));
+        const inPack = pickPack === RECENT ? recent : ix.items.filter((e) => e.pack === pickPack);
+        const styles = pickPack === RECENT ? [] : ix.styles.filter((s) => inPack.some((e) => e.style === s));
+        if (pickStyle && !styles.includes(pickStyle)) pickStyle = null;
+        styleRow.innerHTML = '';
+        if (styles.length) {
+          [[null, T.all], ...styles.map((s) => [s, styleLabel(s)])].forEach(([s, label]) => {
+            const c = el('button', 'chip sm' + (pickStyle === s ? ' on' : ''), label);
+            c.onclick = () => { pickStyle = s; show(); };
+            styleRow.appendChild(c);
+          });
+        }
+        grid.innerHTML = '';
+        (pickStyle ? inPack.filter((e) => e.style === pickStyle) : inPack).forEach((e) => {
+          const b = el('button', 'cell');
+          const im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = ''; im.src = thumbUrl(ix, e);
+          b.appendChild(im);
+          b.onclick = () => { closeSheet(); addSticker(ix, e); };
+          grid.appendChild(b);
+        });
+        grid.scrollTop = 0;
+      };
+      tabs.forEach((k) => {
+        const label = k === RECENT ? '🕘 ' + T.recent : packLabel(ix.packs.find((p) => p.id === k));
+        const c = el('button', 'chip', label); c.dataset.k = k;
+        c.onclick = () => { pickPack = k; show(); };
+        row.appendChild(c);
+      });
+      show();
+      const on = row.querySelector('.chip.on'); on && on.scrollIntoView({ inline: 'center', block: 'nearest' });
+    }).catch(() => {
+      grid.innerHTML = '';
+      grid.appendChild(el('p', 'note', T.stickerFail));
+      const b = el('button', 'chip', T.retry); b.onclick = () => $('btnSticker').click();
+      grid.appendChild(b);
+    });
+  }, true);
+
+  // ---------- 특수문자 ----------
+  const SYMBOLS_DEFAULT = {"version":2,"cats":[{"id":"heart","icon":"♡","items":["♡","♥︎","❤︎","❥","ღ","ෆ","ʚ♡ɞ","꒰♡꒱","-ˋˏ♡ˎˊ-","♡゙","˚₊‧♡","♡‧₊˚","₊˚⊹♡","♡⸝⸝","ε♡з","⋆♡⋆","₍♡₎","⸜♡⸝","♡♥︎♡","♡＊*･"]},{"id":"star","icon":"☆","items":["☆","★","✦","✧","✩","✪","✫","✬","✮","✯","⋆","✶","✷","✺","⊹","˚₊‧✧","⋆｡°✩","✧˖°","☆⋆｡°‧★","✦ ✧ ✦"]},{"id":"nature","icon":"✿","items":["✿","❀","✾","❁","❃","☘︎","⚘","❦","☀︎","☼","☁︎","☂︎","❄︎","☃︎","☾","☽","ϟ","♪","♫","♬"]},{"id":"joy","icon":"(*´▽`*)","items":["(*´▽`*)","(≧▽≦)","(•ᴗ•)","٩(ˊᗜˋ*)و","(๑˃ᴗ˂)ﻭ","ヽ(*⌒▽⌒*)ﾉ","(ノ´ヮ`)ノ*: ･ﾟ","(｡•̀ᴗ-)✧","(≧◡≦)","＼(^o^)／","(✿◠‿◠)","(*^▽^*)"]},{"id":"love","icon":"(˘ ³˘)♡","items":["(˘ ³˘)♡","(˶ᵔᵕᵔ˶)♡","(づ｡◕‿‿◕｡)づ","(｡♥︎‿♥︎｡)","(♡˙︶˙♡)","(*˘︶˘*).｡*♡","(っ˘з(˘⌣˘ ) ♡","(´｡• ᵕ •｡`) ♡","( ˶ˆ꒳ˆ˵ )","(〃▽〃)","♡(>ᴗ•)","(ɔˆ ³(ˆ⌣ˆc)"]},{"id":"sad","icon":"(╥﹏╥)","items":["(╥﹏╥)","(´;ω;`)","(｡•́︿•̀｡)","(T_T)","(ಥ﹏ಥ)","(｡ŏ﹏ŏ)","(￣o￣) zzZ","(－_－) zzZ","(´-ω-`)","(ᴗ˳ᴗ) zZ"]},{"id":"oops","icon":"(°ロ°)!","items":["(°ロ°)!","(⊙_⊙;)","Σ(°△°|||)","(・_・;)","¯\\_(ツ)_/¯","(￣▽￣;)","(¬_¬)","(╬ Ò﹏Ó)","(｀へ´)","(ᗒᗣᗕ)՞"]},{"id":"animal","icon":"ʕ•ᴥ•ʔ","items":["ʕ•ᴥ•ʔ","ʕっ•ᴥ•ʔっ","(=^･ω･^=)","₍ᐢ. .ᐢ₎","૮ ˶ᵔᵕᵔ˶ ა","(ᵔᴥᵔ)","U・ᴥ・U","ฅ^•ﻌ•^ฅ","/ᐠ｡ꞈ｡ᐟ\\","(•ㅅ•)","₍ᐢ•ﻌ•ᐢ₎","૮₍ ˶•⤙•˶ ₎ა"]},{"id":"cheer","icon":"(ง •̀_•́)ง","items":["(ง •̀_•́)ง","( ´ ▽ ` )ノ","٩(๑•̀ω•́๑)۶","✧(˶ᵔᵕᵔ˶)✧","(*・ω・)ﾉ","ヾ(＾∇＾)","(๑•̀ㅂ•́)و✧","(*ˊᗜˋ)ﾉ"]},{"id":"deco","icon":"˚₊‧","items":["⋆｡˚","˚₊‧꒰ა ♡ ໒꒱ ‧₊˚","✧˖°.","⊹˚.","₊˚⊹","⋆⁺₊⋆ ☾⋆⁺₊⋆","⋆｡‧˚ʚ♡ɞ˚‧｡⋆","✩°｡⋆⸜ ✮ ⸝⋆｡°✩","‧₊˚✩彡","⋆.˚✮✮˚.⋆","꒰ঌ ໒꒱","⁺‧₊˚ ♡ ˚₊‧⁺","˗ˏˋ ★ ˎˊ˗","✶⋆.˚","୨୧"]},{"id":"line","icon":"─","items":["─── ⋆⋅☆⋅⋆ ───","✦ ──────── ✦","⊱ ──── ♡ ──── ⊰","•────────•","═══ ✧ ═══","┈┈┈┈┈┈┈┈","︶꒷꒦︶꒷꒦︶","▪︎▫︎▪︎▫︎▪︎▫︎","⋆ ˚｡⋆୨୧˚ ˚୨୧⋆｡˚ ⋆","・・・・・・・"]}]};          // Storage 파일과 같은 내용 (못 받을 때)
+  const RECENT_SYM = 'deco_recent_symbols', MAX_RECENT_SYM = 12;
+  let symCats = null;
+  function loadSymbols() {
+    if (symCats) return Promise.resolve(symCats);
+    const parse = (o) => (o.cats || []).filter((c) => c.items && c.items.length).map((c) => ({ id: c.id, icon: c.icon || '★', items: c.items }));
+    return withFB(8000).then((fb) => fb.json('deco/free/symbols.json', 1024 * 1024)).then((o) => {
+      const cats = parse(o);
+      if (!cats.length) throw new Error('empty');
+      store.set('deco_symbols_cache', o);
+      return cats;
+    }).catch(() => parse(store.get('deco_symbols_cache', null) || SYMBOLS_DEFAULT)).then((c) => (symCats = c));
+  }
+  $('btnSymbol').onclick = () => openSheet(null, (row, sh) => {
+    row.className = 'hrow';
+    const list = el('div', 'symlist'); sh.appendChild(list);
+    list.appendChild(el('p', 'note', T.loading));
+    loadSymbols().then((cats) => {
+      const recent = store.get(RECENT_SYM, []);
+      const tabs = (recent.length ? [['🕘', recent]] : []).concat(cats.map((c) => [c.icon, c.items]));
+      const show = (k) => {
+        row.querySelectorAll('.chip').forEach((c, i) => c.classList.toggle('on', i === k));
+        list.innerHTML = '';
+        tabs[k][1].forEach((s) => {
+          const b = el('button', 'sym', s);
+          b.onclick = () => { closeSheet(); addSymbol(s); };
+          list.appendChild(b);
+        });
+        list.scrollTop = 0;
+      };
+      tabs.forEach(([icon], i) => { const c = el('button', 'chip', icon); c.onclick = () => show(i); row.appendChild(c); });
+      show(0);
+    });
+  }, true);
+  /** 흰 글자 + 검은 테두리(어떤 사진 위에서도 보임), 기본 글꼴(특수문자가 가장 많이 들어 있음) — 앱과 같음 */
+  function addSymbol(s) {
+    store.set(RECENT_SYM, [s, ...store.get(RECENT_SYM, []).filter((x) => x !== s)].slice(0, MAX_RECENT_SYM));
+    const spec = { ...BASE_SPEC, text: s, font: 0, color: '#ffffff', outline: 2 };
+    addImage(renderText(spec), 'text', spec);
+  }
+
+  // ---------- 글자 · 말풍선 (앱 DecoText 그대로) ----------
+  // [이름, 굵기, 언어, 칩 글자] — 웹은 한국어 · 일본어 · 영어 손글씨만
+  const FONTS = [
+    ['', 0, '*', 'Aa'],
+    ['Bagel Fat One', 0, 'ko', '가나'], ['Jua', 0, 'ko', '가나'], ['Do Hyeon', 0, 'ko', '가나'], ['Dongle', 0, 'ko', '가나'],
+    ['Gaegu', 0, 'ko', '가나'], ['Nanum Pen Script', 0, 'ko', '가나'], ['Gamja Flower', 0, 'ko', '가나'],
+    ['Pacifico', 0, 'latin', 'Aa'], ['DotGothic16', 0, 'ja', 'あア'],
+    ['Hachi Maru Pop', 0, 'ja', 'あア'], ['Yusei Magic', 0, 'ja', 'あア'], ['Mochiy Pop One', 0, 'ja', 'あア'], ['Kiwi Maru', 0, 'ja', 'あア'],
+    ['Caveat', 600, 'latin', 'Aa'], ['Permanent Marker', 0, 'latin', 'Aa'], ['Lobster', 0, 'latin', 'Aa'], ['Press Start 2P', 0, 'latin', 'Aa'],
+  ];
+  const visibleFonts = () => [0, ...FONTS.map((f, i) => i).filter((i) => i && FONTS[i][2] === LANG), ...FONTS.map((f, i) => i).filter((i) => FONTS[i][2] === 'latin')];
+  const SYS = 'system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Hiragino Sans", "Noto Sans JP", sans-serif';
+  const family = (i) => (i ? `"${FONTS[i][0]}", ${SYS}` : SYS);
+  const weight = (i) => (i ? (FONTS[i][1] || 400) : 700);
+  const fontReady = new Map();                      // 글꼴 번호 → Promise
+  function loadFont(i) {
+    if (!i) return Promise.resolve();
+    if (!fontReady.has(i)) {
+      const [name, wt] = FONTS[i];
+      const p = new Promise((ok) => {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = `https://fonts.googleapis.com/css2?family=${name.replace(/ /g, '+')}${wt ? ':wght@' + wt : ''}&display=swap`;
+        const done = () => {
+          const t = setTimeout(ok, 8000);         // 느리면 기본 글꼴로
+          document.fonts.load(`${weight(i)} 40px "${name}"`, 'Aa가あ').then(() => { clearTimeout(t); ok(); }, () => { clearTimeout(t); ok(); });
+        };
+        link.onload = done; link.onerror = () => ok();
+        document.head.appendChild(link);
+      });
+      fontReady.set(i, p);
+    }
+    return fontReady.get(i);
+  }
+
+  const TEXT_COLORS = ['#000000', '#ffffff', '#ff4fa3', '#e53935', '#fb8c00', '#fdd835', '#43a047', '#26c6da', '#42a5f5', '#1e3a8a', '#b39ddb', '#7e57c2', '#8d6e63'];
+  const BASE_SPEC = { text: '', font: 0, color: '#000000', outline: 0, label: false, align: 1, bubble: 0, tail: 1, fill: '#ffffff', tailStyle: -1 };
+  let lastSpec = { ...BASE_SPEC };                  // 새 글자는 마지막 설정을 이어 씀
+  const dotsTail = (s) => (s.tailStyle < 0 ? s.bubble === 3 : s.tailStyle === 1);
+  function luminance(hex) {
+    const n = parseInt(hex.slice(1), 16);
+    return (0.299 * (n >> 16 & 255) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+  }
+
+  const SIZE = 160;                                 // 글자 크기(px) — 크게 키워도 깨지지 않게
+  /** 여러 줄 글자 크기 재기 */
+  function measure(spec) {
+    const c = document.createElement('canvas').getContext('2d');
+    c.font = `${weight(spec.font)} ${SIZE}px ${family(spec.font)}`;
+    const lines = (spec.text || ' ').split('\n').map((l) => l || ' ');
+    const widths = lines.map((l) => c.measureText(l).width);
+    const m = c.measureText('Mg가あ');
+    const asc = m.fontBoundingBoxAscent || SIZE * 0.95, desc = m.fontBoundingBoxDescent || SIZE * 0.25;
+    const width = Math.ceil(Math.max(...widths)) + 2;
+    return { lines, widths, asc, lineH: asc + desc, width, height: Math.ceil((asc + desc) * lines.length) };
+  }
+  /** 글자 그리기 (왼쪽 위 = 0,0, 크기 me.width × me.height) */
+  function drawLines(c, spec, me, color, stroke, strokeColor) {
+    c.font = `${weight(spec.font)} ${SIZE}px ${family(spec.font)}`;
+    c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+    me.lines.forEach((l, i) => {
+      const x = spec.align === 0 ? 0 : spec.align === 2 ? me.width - me.widths[i] : (me.width - me.widths[i]) / 2;
+      const y = i * me.lineH + me.asc;
+      if (stroke) { c.lineJoin = 'round'; c.lineWidth = stroke; c.strokeStyle = strokeColor; c.strokeText(l, x, y); }
+      c.fillStyle = color; c.fillText(l, x, y);
+    });
+  }
+
+  /** 글자 → 투명 배경 그림 */
+  function renderText(spec) {
+    if (spec.bubble > 0) return renderBubble(spec);
+    const me = measure(spec);
+    const stroke = spec.outline > 0 && !spec.label ? SIZE * 0.16 : 0;
+    const pad = (spec.label ? SIZE * 0.45 : 0) + stroke + 8;
+    const cnv = document.createElement('canvas');
+    cnv.width = Math.ceil(me.width + pad * 2); cnv.height = Math.ceil(me.height + pad * 2);
+    const c = cnv.getContext('2d');
+    if (spec.label) {
+      c.fillStyle = spec.color;
+      roundRect(c, 0, 0, cnv.width, cnv.height, SIZE * 0.45); c.fill();
+    }
+    c.translate(pad, pad);
+    const color = spec.label ? (luminance(spec.color) > 0.6 ? '#000000' : '#ffffff') : spec.color;
+    drawLines(c, spec, me, color, stroke, spec.outline === 1 ? '#ffffff' : '#000000');
+    return cnv;
+  }
+  function roundRect(c, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    c.beginPath();
+    c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+
+  /** 모양 조각: Path2D + 바깥 상자(조절점 포함, 넉넉하게) */
+  function shape() {
+    const p = new Path2D(), b = [Infinity, Infinity, -Infinity, -Infinity];
+    const pt = (x, y) => { b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.max(b[2], x); b[3] = Math.max(b[3], y); };
+    return {
+      p, b,
+      M(x, y) { pt(x, y); p.moveTo(x, y); }, L(x, y) { pt(x, y); p.lineTo(x, y); },
+      C(a, b2, c2, d, e, f) { pt(a, b2); pt(c2, d); pt(e, f); p.bezierCurveTo(a, b2, c2, d, e, f); },
+      Q(a, b2, c2, d) { pt(a, b2); pt(c2, d); p.quadraticCurveTo(a, b2, c2, d); },
+      Z() { p.closePath(); },
+      E(cx, cy, rx, ry) { pt(cx - rx, cy - ry); pt(cx + rx, cy + ry); p.moveTo(cx + rx, cy); p.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); p.closePath(); },
+      RR(l, t, r, bt, rad) {
+        pt(l, t); pt(r, bt);
+        p.moveTo(l + rad, t); p.arcTo(r, t, r, bt, rad); p.arcTo(r, bt, l, bt, rad); p.arcTo(l, bt, l, t, rad); p.arcTo(l, t, r, t, rad); p.closePath();
+      },
+    };
+  }
+
+  /** 글자 크기에 맞춘 말풍선 + 꼬리 + 가운데 글자 (앱 renderBubble과 같은 모양) */
+  function renderBubble(spec) {
+    const me = measure(spec);
+    const tw = me.width, th = me.height, p = SIZE * 0.35;
+    let textDy = 0, heartTail = false, heartBox = null;
+    const body = shape(), pieces = [body];
+    switch (spec.bubble) {
+      case 1: body.E(0, 0, tw / 2 * 1.42 + p, th / 2 * 1.42 + p); break;
+      case 2: { const hw = tw / 2 + p, hh = th / 2 + p * 0.8; body.RR(-hw, -hh, hw, hh, Math.min(hh, SIZE * 0.6)); break; }
+      case 3: { // 생각 구름: 타원 둘레에 동그라미를 이어 붙임
+        const rx = tw / 2 * 1.42 + p, ry = th / 2 * 1.42 + p;
+        body.E(0, 0, rx, ry);
+        const per = Math.PI * (3 * (rx + ry) - Math.sqrt((3 * rx + ry) * (rx + 3 * ry)));
+        const n = Math.max(10, Math.floor(per / (SIZE * 0.9))), cr = per / n * 0.62;
+        for (let i = 0; i < n; i++) { const a = 2 * Math.PI * i / n; body.E(rx * Math.cos(a), ry * Math.sin(a), cr, cr); }
+        break;
+      }
+      case 4: { // 외침: 뾰족뾰족
+        const rx = (tw / 2 * 1.42 + p) * 1.22, ry = (th / 2 * 1.42 + p) * 1.32, n = 18;
+        for (let i = 0; i < n * 2; i++) {
+          const k = i % 2 === 0 ? 1 : 0.8, a = Math.PI * i / n - Math.PI / 2;
+          const x = rx * k * Math.cos(a), y = ry * k * Math.sin(a);
+          i ? body.L(x, y) : body.M(x, y);
+        }
+        body.Z();
+        break;
+      }
+      default: { // 하트: 글자가 위쪽 가운데 넓은 곳에 오게
+        const w = Math.max(tw * 1.9 + p * 2, th / 0.42), h = w * 0.9, l = -w / 2, t = -h / 2;
+        const fx = spec.tail === 2 && !dotsTail(spec) ? -1 : 1;   // ↘ 는 ↙ 를 좌우 반전
+        const X = (n) => fx * (l + w * n), Y = (n) => t + h * n;
+        if (spec.tail >= 0 && spec.tail <= 2 && !dotsTail(spec)) {
+          heartTail = true;
+          body.M(0, Y(0.22));
+          body.C(X(0.52), Y(0.14), X(0.60), Y(0.04), X(0.74), Y(0.09));
+          if (spec.tail === 1) {
+            // ↓ 하트 아래 끝을 조금 위에서 마무리하고, 그 자리에서 가는 꼬리가 따로 튀어나옴
+            body.C(X(1.02), Y(0.18), X(0.94), Y(0.64), X(0.56), Y(0.885));
+            body.L(0, Y(1.10));
+            body.L(X(0.44), Y(0.885));
+            body.C(X(0.06), Y(0.64), X(-0.02), Y(0.18), X(0.26), Y(0.09));
+          } else {
+            // ↙ 오른쪽 옆선이 아래로 휘어져 꼬리 끝까지 이어지고, 왼쪽 옆선은 작게 꺾여 들어감
+            body.C(X(1.02), Y(0.18), X(0.96), Y(0.66), X(0.36), Y(1.07));
+            body.L(X(0.44), Y(0.84));
+            body.L(X(0.36), Y(0.80));
+            body.C(X(0.10), Y(0.62), X(-0.02), Y(0.18), X(0.26), Y(0.09));
+          }
+          body.C(X(0.40), Y(0.04), X(0.48), Y(0.14), 0, Y(0.22));
+          body.Z();
+        } else {
+          body.M(0, Y(0.93));
+          body.C(X(0.02), Y(0.62), X(-0.02), Y(0.18), X(0.26), Y(0.09));
+          body.C(X(0.40), Y(0.04), X(0.48), Y(0.14), 0, Y(0.22));
+          body.C(X(0.52), Y(0.14), X(0.60), Y(0.04), X(0.74), Y(0.09));
+          body.C(X(1.02), Y(0.18), X(0.98), Y(0.62), 0, Y(0.93));
+          body.Z();
+        }
+        textDy = -h * 0.06;
+        heartBox = { l, t, w, h };
+      }
+    }
+    const b = { l: body.b[0], t: body.b[1], r: body.b[2], bot: body.b[3] };
+    const bw = b.r - b.l, bh = b.bot - b.t;
+    const dots = [];                                // [x, y, r] 생각 구름 꼬리 (작은 동그라미)
+    if (spec.tail >= 0 && spec.tail <= 2 && !heartTail) {
+      const dir = spec.tail === 0 ? -1 : spec.tail === 2 ? 1 : 0;
+      const x0 = dir * bw * 0.28, tb = SIZE * 0.28;
+      if (dotsTail(spec) && heartBox) {
+        // 하트: 아래쪽 옆선에 붙여서 바깥 아래로 이어지는 동그라미 2개
+        const hb = heartBox;
+        const r1 = Math.max(SIZE * 0.22, hb.w * 0.05), r2 = r1 * 0.6, gp = r1 * 0.35;
+        const ex = dir === 0 ? 0 : dir * (0.5 - 0.31) * hb.w;
+        const ey = hb.t + hb.h * (dir === 0 ? 0.93 : 0.78);
+        let nx = dir * 0.55, ny = dir === 0 ? 1 : 0.83;
+        const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl;
+        const d1x = ex + nx * (r1 + gp), d1y = ey + ny * (r1 + gp);
+        dots.push([d1x, d1y, r1], [d1x + nx * (r1 + r2 + gp * 1.5), d1y + ny * (r1 + r2 + gp * 1.5), r2]);
+      } else if (dotsTail(spec)) {
+        dots.push([x0 + dir * SIZE * 0.25, b.bot + SIZE * 0.32, SIZE * 0.22], [x0 + dir * SIZE * 0.55, b.bot + SIZE * 0.72, SIZE * 0.13]);
+      } else {
+        // 가운데(몸통 안)에서 바깥으로 뻗은 꼬리 → 몸통과 합쳐 보이게 (아래 그리기 순서)
+        const tail = shape();
+        if (dir === 0) {
+          tail.M(-tb, 0); tail.L(tb, 0); tail.L(SIZE * 0.15, b.bot + SIZE * 0.75); tail.Z();
+        } else if (spec.bubble === 4) {
+          // 외침: 좌우 꼬리는 아래 모서리에서 45도 바깥으로 곧게
+          const ex = dir * bw * 0.36, ey = b.bot - bh * 0.18, bx = dir * bw * 0.22;
+          tail.M(bx - tb, 0); tail.L(bx + tb, 0); tail.L(ex + dir * SIZE * 0.85, ey + SIZE * 0.85); tail.Z();
+        } else {
+          // 둥근 · 둥근 네모: 바깥으로 살짝 휘는 곡선 꼬리
+          const tx = x0 + dir * SIZE * 0.6, ty = b.bot + SIZE * 0.7;
+          tail.M(x0 - dir * tb, 0);
+          tail.Q(x0 - dir * tb * 0.1, b.bot + SIZE * 0.3, tx, ty);
+          tail.Q(x0 + dir * tb * 1.2, b.bot + SIZE * 0.05, x0 + dir * tb, 0);
+          tail.Z();
+        }
+        pieces.push(tail);
+      }
+    }
+    for (const [x, y, r] of dots) { const d = shape(); d.E(x, y, r, r); pieces.push(d); }
+    const all = pieces.reduce((a, s) => [Math.min(a[0], s.b[0]), Math.min(a[1], s.b[1]), Math.max(a[2], s.b[2]), Math.max(a[3], s.b[3])], [Infinity, Infinity, -Infinity, -Infinity]);
+    const sw = SIZE * 0.07, m = sw + 4;
+    const cnv = document.createElement('canvas');
+    cnv.width = Math.ceil(all[2] - all[0] + m * 2); cnv.height = Math.ceil(all[3] - all[1] + m * 2);
+    const c = cnv.getContext('2d');
+    c.translate(m - all[0], m - all[1]);
+    // 조각마다 두꺼운 선을 먼저 그리고 그 위를 모두 채움 → 겹친 안쪽 선이 덮여서 바깥 테두리 한 줄만 보임
+    c.lineJoin = 'round';
+    c.lineWidth = sw * 2;
+    c.strokeStyle = luminance(spec.fill) < 0.25 ? '#ffffff' : '#000000';
+    for (const s of pieces) c.stroke(s.p);
+    c.fillStyle = spec.fill;
+    for (const s of pieces) c.fill(s.p);
+    c.translate(-tw / 2, -th / 2 + textDy);
+    drawLines(c, spec, me, spec.color, 0);
+    return trim(cnv);
+  }
+  /** 넉넉하게 잡은 빈 가장자리 잘라내기 */
+  function trim(cnv) {
+    const c = cnv.getContext('2d'), { width: w, height: h } = cnv;
+    const d = c.getImageData(0, 0, w, h).data;
+    let l = w, t = h, r = -1, bt = -1;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 8) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > bt) bt = y; }
+    if (r < 0) return cnv;
+    l = Math.max(0, l - 4); t = Math.max(0, t - 4); r = Math.min(w - 1, r + 4); bt = Math.min(h - 1, bt + 4);
+    if (l === 0 && t === 0 && r === w - 1 && bt === h - 1) return cnv;
+    const o = document.createElement('canvas'); o.width = r - l + 1; o.height = bt - t + 1;
+    o.getContext('2d').drawImage(cnv, -l, -t);
+    return o;
+  }
+
+  /** item 없으면 새 글자, 있으면 그 글자 고치기 */
+  function openTextEditor(item) {
+    let spec = item ? { ...item.spec } : { ...lastSpec, text: '' };
+    const fonts = visibleFonts();
+    if (!fonts.includes(spec.font)) fonts.unshift(spec.font);
+    openSheet(null, (row, sh) => {
+      row.remove();
+      const ta = el('textarea', 'txt'); ta.rows = 2; ta.placeholder = T.textHint; ta.value = spec.text;
+      sh.appendChild(ta);
+      const pv = el('div', 'preview'); sh.appendChild(pv);
+      let pvT = 0;
+      const preview = () => {
+        cancelAnimationFrame(pvT);
+        pvT = requestAnimationFrame(() => {
+          pv.innerHTML = '';
+          const s = { ...spec, text: ta.value.trimEnd() || T.textHint };
+          const cnv = renderText(s);
+          cnv.className = 'pvimg';
+          pv.appendChild(cnv);
+        });
+      };
+      ta.oninput = () => { spec.text = ta.value; preview(); };
+      const rows = [];
+      /** 제목 + 가로로 넘기는 선택지 줄. 고른 것은 분홍 테두리 */
+      function optionRow(title, views, selected, onPick, bubbleOnly) {
+        const box = el('div', 'opt'); box.appendChild(el('div', 'opt-t', title));
+        const r = el('div', 'hrow');
+        const mark = () => views.forEach((v, i) => v.classList.toggle('on', i === selected()));
+        views.forEach((v, i) => { v.onclick = () => { onPick(i); mark(); syncRows(); preview(); }; r.appendChild(v); });
+        mark();
+        box.appendChild(r); sh.appendChild(box);
+        if (bubbleOnly) rows.push(box);
+      }
+      const syncRows = () => rows.forEach((b) => { b.style.display = spec.bubble > 0 ? '' : 'none'; });
+      const chip = (t) => el('button', 'chip sm', t);
+      const swatch = (c) => { const b = el('button', 'swatch'); b.style.background = c; b.setAttribute('aria-label', c); return b; };
+      // 글꼴: 각 칩은 그 글꼴로 보여 줌 (받는 중에는 기본 글꼴)
+      const fontViews = fonts.map((i) => {
+        const b = chip(FONTS[i][3]); b.style.fontFamily = family(i); b.style.fontWeight = weight(i); b.title = FONTS[i][0] || 'Default';
+        loadFont(i).then(() => { if (spec.font === i) preview(); });
+        return b;
+      });
+      optionRow(T.font, fontViews, () => fonts.indexOf(spec.font), (k) => { spec.font = fonts[k]; });
+      optionRow(T.color, TEXT_COLORS.map(swatch), () => TEXT_COLORS.indexOf(spec.color), (i) => { spec.color = TEXT_COLORS[i]; });
+      optionRow(T.outline, ['✕', '⬜', '⬛'].map(chip), () => spec.outline, (i) => { spec.outline = i; });
+      // 배경: 없음 · 라벨 · 말풍선 5종 (둥근, 둥근 네모, 생각 구름, 외침, 하트)
+      optionRow(T.background, ['✕', '▭', '◯', '▢', '💭', '💥', '♡'].map(chip),
+        () => (spec.bubble > 0 ? spec.bubble + 1 : spec.label ? 1 : 0),
+        (i) => { spec.label = i === 1; spec.bubble = i >= 2 ? i - 1 : 0; });
+      optionRow(T.tail, ['↙', '↓', '↘', '✕'].map(chip), () => spec.tail, (i) => { spec.tail = i; }, true);
+      optionRow(T.tailStyle, ['▼', '∘∘'].map(chip), () => (dotsTail(spec) ? 1 : 0), (i) => { spec.tailStyle = i; }, true);
+      optionRow(T.fill, TEXT_COLORS.map(swatch), () => TEXT_COLORS.indexOf(spec.fill), (i) => { spec.fill = TEXT_COLORS[i]; }, true);
+      optionRow(T.align, ['⇤', '↔', '⇥'].map(chip), () => spec.align, (i) => { spec.align = i; });
+      syncRows();
+      const ok = el('button', 'okbtn', T.ok);
+      ok.onclick = async () => {
+        const t = ta.value.trimEnd();
+        closeSheet();
+        if (!t.trim()) return;
+        const done = { ...spec, text: t };
+        lastSpec = { ...done, text: '' };
+        await loadFont(done.font);                  // 글꼴을 다 받은 뒤 그림으로 (실패하면 기본 글꼴)
+        const img = renderText(done);
+        if (item && st.items.includes(item)) {
+          const before = snap();
+          Object.assign(item, { img, w: img.width, h: img.height, spec: done });
+          st.sel = item;
+          commit(before);
+        } else addImage(img, 'text', done);
+      };
+      sh.appendChild(ok);
+      preview();
+      setTimeout(() => ta.focus(), 50);
+    }, false);
+  }
+  $('btnText').onclick = () => openTextEditor(null);
 
   // ---------- 저장 ----------
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
@@ -368,13 +871,15 @@
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
   }
+  function hideToast() { clearTimeout(toastT); $('toast').classList.remove('show'); }
   window.addEventListener('beforeunload', (e) => { if (st.items.length) { e.preventDefault(); e.returnValue = T.leave; } });
   window.addEventListener('resize', fit);
   window.visualViewport && window.visualViewport.addEventListener('resize', fit);
   document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); (e.shiftKey ? $('btnRedo') : $('btnUndo')).click(); }
+    const typing = /^(TEXTAREA|INPUT)$/.test(document.activeElement && document.activeElement.tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); (e.shiftKey ? $('btnRedo') : $('btnUndo')).click(); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && st.sel && document.activeElement === document.body) $('btnDel').click();
-    else if (e.key === 'Escape') { st.sel = null; draw(); closeSheet(); }
+    else if (e.key === 'Escape') { if (sheetBack.classList.contains('open')) closeSheet(); else { st.sel = null; draw(); } }
   });
 
   fit();

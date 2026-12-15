@@ -16,15 +16,16 @@
 <meta property="og:url" content="https://mwkang43.github.io/avaticon/deco/en/" />
 <meta property="og:image" content="https://mwkang43.github.io/avaticon/images/decorate.png" />
 <meta name="theme-color" content="#111111" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://firebasestorage.googleapis.com" crossorigin />
 <link rel="stylesheet" href="../app.css" />
 </head>
 <body>
 <main>
 <section class="editor" aria-label="editor">
   <div class="topbar">
-    <button class="ic" id="btnPhoto"><span>📷</span><span class="lbl" data-t="photo"></span></button>
-    <button class="ic" id="btnRatio"><span>▭</span><span class="lbl" data-t="ratio"></span></button>
-    <button class="ic" id="btnBg"><span>🎨</span><span class="lbl" data-t="bg"></span></button>
+    <span class="brand">✨ Avaticon</span>
     <span class="spacer"></span>
     <button class="ic" id="btnUndo" data-tt="undo">↶</button>
     <button class="ic" id="btnRedo" data-tt="redo">↷</button>
@@ -34,8 +35,17 @@
     <canvas id="cv"></canvas>
     <div class="empty-hint" id="emptyHint" data-t="emptyHint"></div>
   </div>
+  <div class="addbar" id="addbar">
+    <button class="tool" id="btnPhoto"><span class="ti">📷</span><span data-t="photo"></span></button>
+    <button class="tool" id="btnSticker"><span class="ti">🙂</span><span data-t="sticker"></span></button>
+    <button class="tool" id="btnSymbol"><span class="ti">✧</span><span data-t="symbols"></span></button>
+    <button class="tool" id="btnText"><span class="ti">Aa</span><span data-t="text"></span></button>
+    <button class="tool" id="btnRatio"><span class="ti">▭</span><span data-t="ratio"></span></button>
+    <button class="tool" id="btnBg"><span class="ti">🎨</span><span data-t="bg"></span></button>
+  </div>
   <div class="itembar hidden" id="itembar">
     <button class="ic done" id="btnDone" aria-label="OK">✓</button>
+    <button class="ic" id="btnEdit" data-t="edit" style="display:none"></button>
     <button class="ic" id="btnDel" data-t="del"></button>
     <button class="ic" id="btnDup" data-t="dup"></button>
     <button class="ic" id="btnFlip" data-t="flip"></button>
@@ -51,12 +61,12 @@
   <h1>Free Photo Decorating Editor – Start Decorating Your Photos Now</h1>
   <p>Avaticon Decorate is a free photo decorating tool that works right in your browser, no install needed. Put your photos on a 9:16 story, 4:5 post or 1:1 square canvas and decorate them however you like.</p>
   <h2>How to use</h2>
-  <ol><li>Tap <b>📷 Photo</b> at the top and pick the photos you want to decorate. You can add several at once.</li><li>Drag a photo to move it, and use two fingers or the ⟳ handle at the bottom right to resize and rotate it.</li><li>Choose the <b>Ratio</b> and <b>Background</b>, then tap <b>Save</b> to download a high-quality image.</li></ol>
+  <ol><li>Tap <b>📷 Photo</b> below and pick the photos you want to decorate. You can add several at once.</li><li>Add cute stickers, symbols, text and speech bubbles with <b>🙂 Stickers</b>, <b>✧ Symbols</b> and <b>Aa Text</b>.</li><li>Drag a photo to move it, and use two fingers or the ⟳ handle at the bottom right to resize and rotate it.</li><li>Choose the <b>Ratio</b> and <b>Background</b>, then tap <b>Save</b> to download a high-quality image.</li></ol>
   <h2>FAQ</h2>
   <h3>Is it really free?</h3><p>Yes. No sign-up, and no watermark on your saved images.</p>
   <h3>Are my photos uploaded?</h3><p>No. Your photos are processed only on your device (in your browser) and are never uploaded.</p>
   <h3>Does it work on my phone?</h3><p>Yes. Pinch to zoom and rotate in Android and iPhone browsers.</p>
-  <h3>What about stickers and kaomoji?</h3><p>Cute stickers, kaomoji, text, frames and collages are being added step by step.</p>
+  <h3>What can I add?</h3><p>Free cute stickers like hearts, stars and ribbons, symbols and kaomoji, handwriting fonts and speech bubbles. Frames and collages are coming soon.</p>
   <p><a class="back" href="../../">← About the Avaticon app</a></p>
   <p class="langs">Other languages: <a href="../ko/" hreflang="ko">한국어</a> <a href="../ja/" hreflang="ja">日本語</a></p>
 </article>
@@ -64,5 +74,6 @@
 <div class="sheet-back" id="sheetBack"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="../app.js"></script>
+<script type="module" src="../fb.js"></script>
 </body>
 </html>

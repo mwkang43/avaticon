@@ -1,4 +1,4 @@
-/* 아바티콘 무료 사꾸 편집기 — 1단계 뼈대 */
+/* 아바티콘 무료 사꾸 편집기 — 1단계 뼈대 + 2단계 재료(스티커 · 특수문자 · 글자) */
 :root {
   --pink: #ff4fa3;
   --bar: rgba(0, 0, 0, .55);
@@ -30,7 +30,15 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .itembar::-webkit-scrollbar { display: none; }
 .itembar .ic { background: none; }
 .itembar .done { color: var(--pink); font-size: 20px; font-weight: 700; }
-.itembar.hidden { visibility: hidden; }
+.itembar.hidden, .addbar.hidden { display: none; }
+.topbar .brand { color: #fff; font-weight: 700; font-size: 15px; padding-left: 4px; }
+
+/* 아무것도 안 골랐을 때: 넣기 도구 */
+.addbar { display: flex; justify-content: space-around; background: #111; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); overflow-x: auto; scrollbar-width: none; }
+.addbar::-webkit-scrollbar { display: none; }
+.tool { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 56px; padding: 4px 6px; color: #fff; font-size: 11px; border-radius: 12px; }
+.tool .ti { font-size: 22px; line-height: 28px; height: 28px; }
+.tool:hover { background: rgba(255,255,255,.1); }
 
 /* 아래에서 올라오는 선택 창 */
 .sheet-back { position: fixed; inset: 0; background: rgba(0,0,0,.35); display: none; z-index: 20; }
@@ -40,6 +48,30 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .chip { padding: 10px 16px; border-radius: 22px; background: #f2f2f4; font-size: 15px; }
 .chip.on { background: #ffe3f1; box-shadow: inset 0 0 0 2px var(--pink); }
+.chip.sm { padding: 8px 14px; font-size: 14px; flex: none; white-space: nowrap; }
+.hrow { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 8px; flex: none; }
+.hrow::-webkit-scrollbar { display: none; }
+.hrow .chip { flex: none; white-space: nowrap; }
+.hrow .swatch { flex: none; }
+
+/* 높이 고정 창 (스티커 · 특수문자): 위 칩 줄은 그대로, 아래 목록만 넘김 */
+.sheet.tall { height: 72dvh; display: flex; flex-direction: column; overflow: hidden; }
+.grid { flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; align-content: start; }
+@media (min-width: 600px) { .grid { grid-template-columns: repeat(6, 1fr); } }
+.cell { aspect-ratio: 1; background: #f6f6f8; border-radius: 10px; padding: 6px; display: flex; align-items: center; justify-content: center; }
+.cell img { width: 100%; height: 100%; object-fit: contain; }
+.note { color: var(--muted); font-size: 14px; grid-column: 1 / -1; }
+.symlist { flex: 1; overflow-y: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-content: start; }
+.sym { height: 56px; border-radius: 10px; background: #fff; box-shadow: inset 0 0 0 1px #ddd; font-size: 17px; color: #000; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 0 6px; }
+
+/* 글자 편집 */
+.txt { width: 100%; font: inherit; font-size: 20px; padding: 10px 12px; border: 0; border-radius: 10px; background: #ededed; resize: none; color: #000; }
+.preview { height: 110px; margin: 10px 0 4px; border-radius: 10px; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: repeating-conic-gradient(#e9e9ee 0 25%, #f8f8fa 0 50%) 0 0 / 16px 16px; }
+.pvimg { max-width: 92%; max-height: 96px; width: auto; height: auto; }
+.opt-t { font-size: 12px; color: var(--muted); margin: 10px 0 6px; }
+.hrow .chip.sm { min-width: 48px; font-size: 17px; }
+.okbtn { width: 100%; height: 48px; margin-top: 16px; border-radius: 12px; background: var(--pink); color: #fff; font-size: 16px; font-weight: 700; }
 .swatch { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,.15); }
 .swatch.on { box-shadow: 0 0 0 3px var(--pink); }
 
