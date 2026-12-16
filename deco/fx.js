@@ -1,5 +1,5 @@
 /*
- * 아바티콘 웹 꾸미기 — 필터 · 뿌리기 · 펜 (3b, 2026-12-16)
+ * 아바티콘 웹 꾸미기 — 필터 · 뿌리기 · 펜 (3b, 2026-12-16 · 4d 펜 14종 모두)
  * 앱 DecoFilter.kt · DecoSprinkle.kt · DecoPen.kt와 같은 값.
  * 필터는 아이폰 사파리도 되게 캔버스 filter 대신 픽셀 색 계산으로 함. window.DecoFX 로 app.js에 제공
  */
@@ -212,8 +212,8 @@
     }
     c.restore();
   }
-  /** 펜(반짝이)에서 쓰는 모양: 2 반짝이 · 3 십자 반짝이 */
-  const drawPenShape = (c, kind, x, y, r, rot, color) => drawShape(c, kind === 2 ? SPARK4 : CROSS, x, y, r, rot, color, false);
+  /** 펜에서 쓰는 모양: 0 하트 · 1 별 · 2 반짝이 · 3 십자 반짝이 */
+  const drawPenShape = (c, kind, x, y, r, rot, color) => drawShape(c, [HEART, STAR, SPARK4, CROSS][kind], x, y, r, rot, color, false);
 
   function pickPos(area, around, w, h, r) {
     if (area === 1) {                              // 가장자리: 가까운 테두리에서 안쪽으로 짧게 (안쪽일수록 드물게)
@@ -265,9 +265,15 @@
     return cv;
   }
 
-  // ================= 펜 (펜 · 형광펜 · 네온 · 반짝이) =================
-  const PEN = 0, HIGHLIGHTER = 1, NEON = 2, GLITTER = 11;
-  const PEN_TYPES = [PEN, HIGHLIGHTER, NEON, GLITTER];
+  // ================= 펜 14종 (앱 DecoPen과 같은 번호) =================
+  const PEN = 0, HIGHLIGHTER = 1, NEON = 2, DASHED = 3, OUTLINE = 4, SHADOW = 5, RAINBOW = 6;
+  const STAMP_HEART = 7, STAMP_STAR = 8, STAMP_SPARK = 9, STAMP_DOT = 10, GLITTER = 11, CRAYON = 12, BRUSH = 13;
+  const PEN_TYPES = [PEN, HIGHLIGHTER, NEON, DASHED, OUTLINE, SHADOW, RAINBOW, STAMP_HEART, STAMP_STAR, STAMP_SPARK, STAMP_DOT, GLITTER, CRAYON, BRUSH];
+  const isLight = (c) => { const [r, g, b] = hex(c); return r * 0.299 + g * 0.587 + b * 0.114 > 215; };
+  function hsv(h, s, v) {                          // → #rrggbb
+    const f = (n) => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+    return '#' + [f(5), f(3), f(1)].map((x) => Math.round(x * 255).toString(16).padStart(2, '0')).join('');
+  }
   const HL_ALPHA = 110 / 255;                      // 형광펜 진하기
   /** 점들을 부드러운 곡선으로 (가운데 점끼리 이어 quadTo) */
   function penPath(pts) {
@@ -323,6 +329,66 @@
         });
         break;
       }
+      case DASHED: c.lineWidth = Math.max(0.5, w); c.setLineDash([w * 1.6, w * 2.4]); c.stroke(path); break;
+      case OUTLINE: {                              // 이중선: 색 선 + 가운데 흰 선 (밝은 색이면 진한 테두리)
+        const light = isLight(s.color);
+        c.lineWidth = w * 1.7; c.strokeStyle = light ? '#333333' : s.color; c.stroke(path);
+        c.lineWidth = w * 0.7; c.strokeStyle = light ? s.color : '#ffffff'; c.stroke(path);
+        break;
+      }
+      case SHADOW:
+        c.save(); c.translate(w * 0.5, w * 0.5); c.lineWidth = Math.max(0.5, w); c.strokeStyle = 'rgba(0,0,0,0.31)'; c.stroke(path); c.restore();
+        c.lineWidth = Math.max(0.5, w); c.stroke(path);
+        break;
+      case RAINBOW: {                              // 그은 길이에 따라 색상이 돌아감 (굵기 60배에 한 바퀴)
+        const seg = Math.max(2, w * 0.8), q = [];
+        along(s.pts, seg, (x, y) => q.push(x, y));
+        const last = s.pts.length - 2;
+        q.push(s.pts[last], s.pts[last + 1]);
+        if (q.length <= 4 && Math.hypot(q[2] - q[0], q[3] - q[1]) < 1) { c.fillStyle = hsv(0, 0.75, 1); c.beginPath(); c.arc(q[0], q[1], w / 2, 0, Math.PI * 2); c.fill(); break; }
+        c.lineWidth = Math.max(0.5, w);
+        for (let i = 2, d = 0; i < q.length; i += 2) {
+          const L = Math.hypot(q[i] - q[i - 2], q[i + 1] - q[i - 1]);
+          c.strokeStyle = hsv((d / (w * 60) * 360) % 360, 0.75, 1);
+          c.beginPath(); c.moveTo(q[i - 2], q[i - 1]); c.lineTo(q[i], q[i + 1]); c.stroke();
+          d += L;
+        }
+        break;
+      }
+      case STAMP_HEART: case STAMP_STAR: case STAMP_SPARK: case STAMP_DOT: {
+        const r = w * 1.1;
+        along(s.pts, w * 2.6, (x, y) => {
+          if (s.type === STAMP_HEART) drawPenShape(c, 0, x, y, r, 183.3, s.color);   // 183.3 → 똑바로 선 하트
+          else if (s.type === STAMP_STAR) drawPenShape(c, 1, x, y, r, 0, s.color);
+          else if (s.type === STAMP_SPARK) drawPenShape(c, 2, x, y, r * 1.1, 0, s.color);
+          else { c.fillStyle = s.color; c.beginPath(); c.arc(x, y, r * 0.7, 0, Math.PI * 2); c.fill(); }
+        });
+        break;
+      }
+      case CRAYON: {                               // 가는 선 4번을 조금씩 어긋나게 + 거칠게 + 잔 틈
+        const r = rng(s.seed);
+        for (let i = 0; i < 4; i++) {
+          c.save();
+          c.translate((r() - 0.5) * w * 0.35, (r() - 0.5) * w * 0.35);
+          c.globalAlpha = 150 / 255; c.lineCap = 'butt'; c.lineWidth = w * 0.6;
+          c.setLineDash([w * (0.8 + r() * 0.6), w * 0.18]); c.lineDashOffset = r() * w;
+          const q = [], j = w * 0.2 + i * 0.02;
+          along(s.pts, Math.max(2, w * 0.6), (x, y) => q.push(x + (r() - 0.5) * 2 * j, y + (r() - 0.5) * 2 * j));
+          const n = s.pts.length; q.push(s.pts[n - 2], s.pts[n - 1]);
+          c.beginPath(); c.moveTo(q[0], q[1]); for (let k = 2; k < q.length; k += 2) c.lineTo(q[k], q[k + 1]); c.stroke();
+          c.restore();
+        }
+        break;
+      }
+      case BRUSH: {                                // 붓펜: 점마다 굵기를 달리해 조각조각 (빠르면 가늘게)
+        const q = s.pts, n = q.length / 2, wAt = (i) => w * ((s.ws && s.ws[i]) || 1);
+        if (n === 1) { c.fillStyle = s.color; c.beginPath(); c.arc(q[0], q[1], wAt(0) / 2, 0, Math.PI * 2); c.fill(); break; }
+        const mx = (i) => (q[i * 2] + q[i * 2 + 2]) / 2, my = (i) => (q[i * 2 + 1] + q[i * 2 + 3]) / 2;
+        c.lineWidth = wAt(0); c.beginPath(); c.moveTo(q[0], q[1]); c.lineTo(mx(0), my(0)); c.stroke();
+        for (let i = 1; i < n - 1; i++) { c.lineWidth = wAt(i); c.beginPath(); c.moveTo(mx(i - 1), my(i - 1)); c.quadraticCurveTo(q[i * 2], q[i * 2 + 1], mx(i), my(i)); c.stroke(); }
+        c.lineWidth = wAt(n - 1); c.beginPath(); c.moveTo(mx(n - 2), my(n - 2)); c.lineTo(q[(n - 1) * 2], q[(n - 1) * 2 + 1]); c.stroke();
+        break;
+      }
       default: c.lineWidth = Math.max(0.5, w); c.stroke(path);
     }
     c.restore();
@@ -348,15 +414,15 @@
   /** 종류 고르기 미리보기: 물결 모양 한 획 */
   function penPreview(type, color, w, h) {
     const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
-    const n = 24, pts = [];
-    for (let i = 0; i < n; i++) { const t = i / (n - 1); pts.push(w * (0.12 + 0.76 * t), h * (0.5 + 0.22 * Math.sin(t * Math.PI * 2))); }
-    drawStroke(cv.getContext('2d'), { type, color, width: h * 0.09, pts, seed: 7 }, false);
+    const n = 24, pts = [], ws = [];
+    for (let i = 0; i < n; i++) { const t = i / (n - 1); pts.push(w * (0.12 + 0.76 * t), h * (0.5 + 0.22 * Math.sin(t * Math.PI * 2))); ws.push(0.4 + 1.1 * Math.sin(t * Math.PI)); }
+    drawStroke(cv.getContext('2d'), { type, color, width: h * 0.09, pts, ws, seed: 7 }, false);
     return cv;
   }
 
   window.DecoFX = {
     FILTER_COUNT, filterCanvas, filterImage,
     SET_ICONS, CUSTOM, SP_COLORS, sprinkle,
-    PEN_TYPES, PEN, HIGHLIGHTER, NEON, GLITTER, drawStroke, penRender, penPreview,
+    PEN_TYPES, PEN, HIGHLIGHTER, NEON, GLITTER, BRUSH, drawStroke, penRender, penPreview,
   };
 })();

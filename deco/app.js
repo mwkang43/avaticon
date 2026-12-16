@@ -24,6 +24,9 @@
  *  - 사진 · 스티커 · 프레임 안 그림에 "배경 지우기" ↔ "배경 되돌리기", 내 캐릭터 얼굴 · 전신 · 의상은 넣을 때 자동
  *  4c단계 (2026-12-16) 지우개 · 복원 · 처음으로 (항목마다 붓 획으로 기억 → 되돌리기 가벼움), 지우개 · 펜 중 확대 보기
  *  - 두 손가락 1~6배 확대 · 이동 (두 번째 손가락이 닿으면 방금 획 취소), PC는 휠로 확대, 1× 버튼으로 원래대로. 붓 굵기는 화면 크기 그대로
+ *  4d단계 (2026-12-16) 앱과 같게: 배경 지우기 = 자동 지우개 판(it.cut, 원본은 그대로) → 복원 붓이 배경 지운 곳도 살림,
+ *    처음으로 = 손 지우개 + 배경 지우기 모두 없앰, 배경 되돌리기 = 배경 지우기만. 프레임 안 사진은 예전처럼 사진을 바꿈
+ *  - 스티커 테두리 (없음 · 흰색 · 검정 × 두께 3), 펜 14종 모두 (붓펜은 빠르기로 굵기)
  *  외부 라이브러리 없음 (캔버스 직접 그림, 배경 지우기만 처음 쓸 때 받음). Firebase는 fb.js(모듈)가 window.decoFB로 제공
  */
 (() => {
@@ -44,7 +47,7 @@
       gap: '간격', corner: '모서리',
       sprinkle: '뿌리기', set: '세트', glow: '글로우', area: '영역', amount: '양', size: '크기', shuffle: '🎲 랜덤 배치',
       filter: '필터', strength: '강도', filters: ['원본', '소프트 글로우', '흑백', '따뜻하게', '차갑게', '빈티지', '밝게', '핑크', '페이드'],
-      pen: '펜', pens: ['펜', '형광펜', '네온', '글리터'],
+      pen: '펜', pens: ['펜', '형광펜', '네온', '점선', '외곽선', '그림자', '무지개', '스탬프 ♥', '스탬프 ★', '스탬프 ✦', '스탬프 ●', '글리터', '크레용', '붓펜'], border: '테두리', thickness2: '두께',
       my: '내 캐릭터', myLogin: '앱에서 만든 캐릭터와 이모티콘을 불러오려면 앱과 같은 계정으로 로그인하세요.', google: 'Google로 로그인',
       appleSoon: 'Apple 계정 로그인은 곧 지원돼요.', logout: '로그아웃', loginFail: '로그인하지 못했어요. 다시 시도해 주세요.',
       noBackup: '백업된 캐릭터가 없어요. 앱의 캐릭터 화면에서 백업하면 여기서 불러올 수 있어요.', noApp: '앱이 없나요?',
@@ -64,7 +67,7 @@
       gap: 'Spacing', corner: 'Corners',
       sprinkle: 'Sprinkle', set: 'Set', glow: 'Glow', area: 'Area', amount: 'Amount', size: 'Size', shuffle: '🎲 Shuffle',
       filter: 'Filter', strength: 'Strength', filters: ['Original', 'Soft glow', 'B&W', 'Warm', 'Cool', 'Vintage', 'Bright', 'Pink', 'Faded'],
-      pen: 'Pen', pens: ['Pen', 'Highlighter', 'Neon', 'Glitter'],
+      pen: 'Pen', pens: ['Pen', 'Highlighter', 'Neon', 'Dashed', 'Outline', 'Shadow', 'Rainbow', 'Stamp ♥', 'Stamp ★', 'Stamp ✦', 'Stamp ●', 'Glitter', 'Crayon', 'Brush pen'], border: 'Border', thickness2: 'Thickness',
       my: 'My characters', myLogin: 'Sign in with the same account you use in the app to load your characters and emoticons.', google: 'Sign in with Google',
       appleSoon: 'Sign in with Apple is coming soon.', logout: 'Sign out', loginFail: "Couldn't sign in. Please try again.",
       noBackup: 'No backed-up characters yet. Back them up on the character screen in the app to load them here.', noApp: "Don't have the app?",
@@ -84,7 +87,7 @@
       gap: '間隔', corner: '角丸',
       sprinkle: 'ちりばめ', set: 'セット', glow: 'グロー', area: '範囲', amount: '量', size: 'サイズ', shuffle: '🎲 シャッフル',
       filter: 'フィルター', strength: '強さ', filters: ['オリジナル', 'ソフトグロー', 'モノクロ', 'ウォーム', 'クール', 'ヴィンテージ', 'ブライト', 'ピンク', 'フェード'],
-      pen: 'ペン', pens: ['ペン', '蛍光ペン', 'ネオン', 'グリッター'],
+      pen: 'ペン', pens: ['ペン', '蛍光ペン', 'ネオン', '破線', '枠線', 'シャドウ', 'レインボー', 'スタンプ ♥', 'スタンプ ★', 'スタンプ ✦', 'スタンプ ●', 'グリッター', 'クレヨン', '筆ペン'], border: '枠線', thickness2: '太さ',
       my: 'マイキャラ', myLogin: 'アプリで作ったキャラクターとスタンプを読み込むには、アプリと同じアカウントでログインしてください。', google: 'Googleでログイン',
       appleSoon: 'Appleでのログインはまもなく対応します。', logout: 'ログアウト', loginFail: 'ログインできませんでした。もう一度お試しください。',
       noBackup: 'バックアップされたキャラクターがありません。アプリのキャラクター画面でバックアップすると、ここで読み込めます。', noApp: 'アプリをお持ちでない方',
@@ -153,7 +156,17 @@
     c.translate(it.x, it.y);
     c.rotate(it.r);
     c.scale(it.s * (it.flip ? -1 : 1), it.s);
-    c.drawImage(maskedImg(it, it === eraseItem ? eraseLive : null), -it.w / 2, -it.h / 2, it.w, it.h);
+    const im = maskedImg(it, it === eraseItem ? eraseLive : null);
+    if (it.outline) {
+      // 지우는 중에는 마지막 테두리를 그대로 (매 움직임마다 다시 만들면 무거움)
+      if (!(it._ol && (eraseLive && it === eraseItem || (it._olSrc === im && it._olKey === it.outline * 10 + it.outlineW)))) {
+        const ol = outlineOf(im, it.outline, it.outlineW);
+        it._ol = ol; it._olSrc = im; it._olKey = it.outline * 10 + it.outlineW;
+      }
+      const k = it.w / im.width, pd = it._ol.pad * k;
+      c.drawImage(it._ol.c, -it.w / 2 - pd, -it.h / 2 - pd, it.w + pd * 2, it.h + pd * 2);
+    }
+    c.drawImage(im, -it.w / 2, -it.h / 2, it.w, it.h);
     c.restore();
   }
 
@@ -162,7 +175,8 @@
   function maskOf(it, strokes) {
     const m = document.createElement('canvas'); m.width = it.img.width || it.w; m.height = it.img.height || it.h;
     const g2 = m.getContext('2d');
-    g2.fillStyle = '#000'; g2.fillRect(0, 0, m.width, m.height);
+    // 시작 판: 배경 지우기를 했으면 그 결과(피사체만 남김), 아니면 모두 남김
+    if (it.cut) g2.drawImage(it.cut, 0, 0, m.width, m.height); else { g2.fillStyle = '#000'; g2.fillRect(0, 0, m.width, m.height); }
     g2.lineCap = 'round'; g2.lineJoin = 'round'; g2.strokeStyle = '#000';
     for (const k of strokes) {
       g2.globalCompositeOperation = k.mode === 'r' ? 'source-over' : 'destination-out';
@@ -179,15 +193,27 @@
   /** 지운 자리를 뺀 그림 (획이 없으면 원래 그림). 바뀌지 않으면 저장해 둔 것을 씀 */
   function maskedImg(it, live) {
     const strokes = it.erase || [];
-    if (!strokes.length && !live) return it.img;
-    if (!live && it._mk && it._mkImg === it.img && it._mkErase === strokes) return it._mk;
+    if (!strokes.length && !live && !it.cut) return it.img;
+    if (!live && it._mk && it._mkImg === it.img && it._mkErase === strokes && it._mkCut === it.cut) return it._mk;
     const m = maskOf(it, live ? strokes.concat([live]) : strokes);
     const o = document.createElement('canvas'); o.width = m.width; o.height = m.height;
     const g2 = o.getContext('2d');
     g2.drawImage(it.img, 0, 0, o.width, o.height);
     g2.globalCompositeOperation = 'destination-in'; g2.drawImage(m, 0, 0);
-    if (!live) { it._mk = o; it._mkImg = it.img; it._mkErase = strokes; }
+    if (!live) { it._mk = o; it._mkImg = it.img; it._mkErase = strokes; it._mkCut = it.cut; }
     return o;
+  }
+  /** 스티커 테두리 그림 (지운 자리까지 반영한 모양 둘레, 그림보다 pad만큼 큼) — 앱 buildOutline과 같음 */
+  function outlineOf(src, style, wi) {
+    const w = src.width, h = src.height, r = Math.max(w, h) * [0.012, 0.022, 0.035][wi], pad = Math.ceil(r) + 2;
+    const t = document.createElement('canvas'); t.width = w; t.height = h;
+    const tg = t.getContext('2d'); tg.drawImage(src, 0, 0);
+    tg.globalCompositeOperation = 'source-in'; tg.fillStyle = style === 1 ? '#ffffff' : '#000000'; tg.fillRect(0, 0, w, h);
+    const o = document.createElement('canvas'); o.width = w + pad * 2; o.height = h + pad * 2;
+    const og = o.getContext('2d');
+    for (let i = 0; i < 24; i++) { const a = 2 * Math.PI * i / 24; og.drawImage(t, pad + r * Math.cos(a), pad + r * Math.sin(a)); }
+    og.drawImage(t, pad, pad);
+    return { c: o, pad };
   }
 
   function paint(c, exp) {                          // 화면 · 저장 공통 (설계 단위)
@@ -268,7 +294,8 @@
     $('btnEdit').style.display = st.sel && (st.sel.spec || st.sel.sp) ? '' : 'none';
     const bgIt = st.sel && (st.sel.kind === 'photo' || st.sel.kind === 'sticker' || (st.sel.frame && st.sel.frame.photo));
     $('btnBgRemove').style.display = bgIt ? '' : 'none';
-    if (bgIt) $('btnBgRemove').textContent = (st.sel.frame ? st.sel.frame.bgOrig : st.sel.bgOrig) ? T.undoBg : T.removeBg;
+    if (bgIt) $('btnBgRemove').textContent = (st.sel.frame ? st.sel.frame.bgOrig : st.sel.cut) ? T.undoBg : T.removeBg;
+    $('btnOutline').style.display = st.sel && (st.sel.kind === 'photo' || st.sel.kind === 'sticker') ? '' : 'none';
     $('btnItemFilter').style.display = st.sel && (st.sel.kind === 'photo' || st.sel.kind === 'sticker' || (st.sel.frame && st.sel.frame.photo)) ? '' : 'none';
     const fr = st.sel && st.sel.frame;
     ['btnFramePhoto', 'btnFrameSticker', 'btnFrameStyle'].forEach((id) => { $(id).style.display = fr ? '' : 'none'; });
@@ -431,7 +458,10 @@
     if (penItem || eraseItem) {
       // 펜 · 지우개: 한 손가락 = 그리기, 두 손가락 = 확대 · 이동 (방금 시작한 획은 취소)
       if (pts.size === 1) {
-        if (penItem) penLive = { type: penType, color: penColor, width: PEN_W[penSize] / es(), pts: [p.x, p.y], seed: (Math.random() * 1e9) | 0 };
+        if (penItem) {
+          penLive = { type: penType, color: penColor, width: PEN_W[penSize] / es(), pts: [p.x, p.y], seed: (Math.random() * 1e9) | 0 };
+          if (penType === FX.BRUSH) { penLive.ws = [1]; penLive.t = e.timeStamp; }
+        }
         else { const [lx, ly] = toLocal(eraseItem, p); eraseLive = { mode: eraseMode, w: ERASE_W[eraseSize] / es() / eraseItem.s, pts: [lx, ly] }; }
         draw();
       } else if (pts.size === 2) {
@@ -500,7 +530,15 @@
     }
     if (penLive) {
       const q = penLive.pts, n = q.length;
-      if (Math.hypot(p.x - q[n - 2], p.y - q[n - 1]) * es() >= 2) { q.push(p.x, p.y); draw(); }
+      const dist = Math.hypot(p.x - q[n - 2], p.y - q[n - 1]) * es();   // 화면 px
+      if (dist >= 2) {
+        q.push(p.x, p.y);
+        if (penLive.ws) {                          // 붓펜: 빠르면 가늘게, 느리면 굵게 (이전 값과 섞어 부드럽게)
+          const speed = dist / Math.max(1, e.timeStamp - penLive.t), target = Math.min(1.4, Math.max(0.35, 1.4 - speed * 0.5));
+          penLive.ws.push(penLive.ws[penLive.ws.length - 1] * 0.6 + target * 0.4); penLive.t = e.timeStamp;
+        }
+        draw();
+      }
       return;
     }
     if (eraseLive) {
@@ -1255,7 +1293,7 @@
         const img = renderText(done);
         if (item && st.items.includes(item)) {
           const before = snap();
-          Object.assign(item, { img, w: img.width, h: img.height, spec: done, erase: null });   // 크기가 바뀌어서 지운 자리는 처음으로
+          Object.assign(item, { img, w: img.width, h: img.height, spec: done, erase: null, cut: null });   // 크기가 바뀌어서 지운 자리는 처음으로
           st.sel = item;
           commit(before);
         } else addImage(img, 'text', done);
@@ -1563,6 +1601,22 @@
     $('btnPenType').textContent = T.pens[FX.PEN_TYPES.indexOf(penType)];
   }
 
+  // ---------- 스티커 테두리 ----------
+  $('btnOutline').onclick = () => {
+    const it = st.sel;
+    if (!it) return;
+    const before = snap();
+    let changed = false;
+    openSheet(null, (row, sh) => {
+      row.remove();
+      const apply = () => { changed = true; it._ol = null; draw(); };
+      optRow(sh, T.border, ['✕', '⬜', '⬛'].map(chipBtn), () => it.outline || 0, (i) => { it.outline = i; if (it.outlineW == null) it.outlineW = 1; apply(); });
+      optRow(sh, T.thickness2, ['▁', '▃', '▅'].map(chipBtn), () => (it.outlineW == null ? 1 : it.outlineW), (i) => { it.outlineW = i; if (!it.outline) it.outline = 1; apply(); });
+      const ok = el('button', 'okbtn', T.ok); ok.onclick = () => closeSheet();
+      sh.appendChild(ok);
+    }, false, () => { if (changed && st.items.includes(it)) commit(before); });
+  };
+
   // ---------- 지우개 ----------
   const ERASE_W = [14, 28, 56];                     // 화면에서 보이는 붓 굵기(px)
   let eraseItem = null, eraseLive = null, eraseMode = 'e', eraseSize = 1;
@@ -1591,8 +1645,8 @@
   $('btnEraseSize').onclick = () => { eraseSize = (eraseSize + 1) % ERASE_W.length; draw(); };
   $('btnEraseReset').onclick = () => {
     const it = eraseItem;
-    if (!it || !(it.erase && it.erase.length)) return;
-    const before = snap(); it.erase = []; commit(before);
+    if (!it || !((it.erase && it.erase.length) || it.cut)) return;
+    const before = snap(); it.erase = []; it.cut = null; commit(before);   // 손 지우개 + 배경 지우기 모두 (앱과 같음)
   };
   document.querySelectorAll('.zoom1').forEach((b) => { b.onclick = () => { zoomReset(); draw(); }; });
 
@@ -1628,20 +1682,24 @@
   $('btnBgRemove').onclick = async () => {
     const it = st.sel;
     if (!it || bgBusy) return;
-    const fr = it.frame, holder = fr || it;
-    if (holder.bgOrig) {                            // 배경 되돌리기
-      const before = snap(); const orig = holder.bgOrig; holder.bgOrig = null; setBase(it, orig); commit(before);
+    const fr = it.frame;
+    if (fr) {
+      // 프레임 안 사진: 사진 자체를 배경 지운 것으로 바꿈 (원본은 bgOrig에 보관)
+      if (fr.bgOrig) { const before = snap(); const orig = fr.bgOrig; fr.bgOrig = null; setBase(it, orig); commit(before); return; }
+      const base = fr.src || fr.photo;
+      if (!base) return;
+      const out = await removeBgImage(base);
+      if (!out || !st.items.includes(it)) return;
+      const before = snap(); fr.bgOrig = base; setBase(it, out); st.sel = it; commit(before);
       return;
     }
-    const base = fr ? (fr.src || fr.photo) : (it.src || it.img);
+    // 그 밖: 원본은 그대로 두고 "자동 지우개 판"(it.cut)만 만듦 → 복원 붓으로 일부, 처음으로 전부 되돌릴 수 있음 (앱과 같음)
+    if (it.cut) { const before = snap(); it.cut = null; commit(before); return; }   // 배경 되돌리기 (손으로 지운 자리는 그대로)
+    const base = it.src || it.img;
     if (!base) return;
     const out = await removeBgImage(base);
     if (!out || !st.items.includes(it)) return;
-    const before = snap();
-    holder.bgOrig = base;
-    setBase(it, out);
-    st.sel = it;
-    commit(before);
+    const before = snap(); it.cut = out; st.sel = it; commit(before);
   };
 
   // ---------- 저장 ----------
