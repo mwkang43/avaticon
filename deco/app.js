@@ -28,6 +28,9 @@
  *    처음으로 = 손 지우개 + 배경 지우기 모두 없앰, 배경 되돌리기 = 배경 지우기만. 프레임 안 사진은 예전처럼 사진을 바꿈
  *  - 스티커 테두리 (없음 · 흰색 · 검정 × 두께 3), 펜 14종 모두 (붓펜은 빠르기로 굵기)
  *  4e단계 (2026-12-16) 레이어 목록 창 (≡ 끌어서 순서 · 👁 숨김 · 🔒 잠금 · 눌러서 고르기), 위쪽 줄 🗂
+ *  4f단계 (2026-12-16) ↗ 스토리 공유 (공유 시트, 1080×1920으로 맞춤, 공유 시트가 없는 PC는 숨김)
+ *  - 인스타 · 페북 · 카톡 · 라인 · 네이버 앱 안 브라우저: 카톡 · 라인은 외부 브라우저로 바로, 안드로이드는 크롬으로 열기 버튼,
+ *    아이폰은 "⋯ → 외부 브라우저" 안내. 앱 안 브라우저에서 저장하면 그림을 띄워 "길게 눌러 저장"
  *  외부 라이브러리 없음 (캔버스 직접 그림, 배경 지우기만 처음 쓸 때 받음). Firebase는 fb.js(모듈)가 window.decoFB로 제공
  */
 (() => {
@@ -53,7 +56,7 @@
       appleSoon: 'Apple 계정 로그인은 곧 지원돼요.', logout: '로그아웃', loginFail: '로그인하지 못했어요. 다시 시도해 주세요.',
       noBackup: '백업된 캐릭터가 없어요. 앱의 캐릭터 화면에서 백업하면 여기서 불러올 수 있어요.', noApp: '앱이 없나요?',
       appTitle: '앱에서 만드는 내 캐릭터', appMsg: '사진 한 장으로 나만의 AI 캐릭터와 이모티콘을 만드는 건 아바티콘 앱 서비스예요. 앱을 받을까요?',
-      getApp: '앱 받기', close: '닫기', layers: '레이어', kPhoto: '사진', kSticker: '스티커', kFrame: '프레임', kPen: '펜', kSprinkle: '뿌리기', noLayers: '아직 넣은 것이 없어요', eraser: '지우개', restore: '복원', reset: '처음으로', removeBg: '배경 지우기', undoBg: '배경 되돌리기', bgWorking: '배경 지우는 중…', bgPreparing: '처음 한 번 준비 중이에요 (잠시만요)…', bgFail: '배경을 지우지 못했어요', iosSoon: 'iOS 앱은 준비 중이에요. 곧 만나요!', emoticons: '이모티콘', face: '얼굴', body: '전신',
+      getApp: '앱 받기', close: '닫기', story: '스토리', storyFail: '공유하지 못했어요. 저장한 뒤 인스타그램에서 올려 주세요.', inappIOS: '저장·공유가 잘 되려면 오른쪽 위 ⋯ 를 눌러 "외부 브라우저에서 열기"를 선택하세요.', inappAndroid: '이 앱 안에서는 저장·공유가 잘 안 될 수 있어요.', openChrome: 'Chrome으로 열기', longPress: '그림을 길게 눌러 저장하세요', layers: '레이어', kPhoto: '사진', kSticker: '스티커', kFrame: '프레임', kPen: '펜', kSprinkle: '뿌리기', noLayers: '아직 넣은 것이 없어요', eraser: '지우개', restore: '복원', reset: '처음으로', removeBg: '배경 지우기', undoBg: '배경 되돌리기', bgWorking: '배경 지우는 중…', bgPreparing: '처음 한 번 준비 중이에요 (잠시만요)…', bgFail: '배경을 지우지 못했어요', iosSoon: 'iOS 앱은 준비 중이에요. 곧 만나요!', emoticons: '이모티콘', face: '얼굴', body: '전신',
     },
     en: {
       photo: 'Photo', ratio: 'Ratio', bg: 'Background', save: 'Save', undo: 'Undo', redo: 'Redo',
@@ -73,7 +76,7 @@
       appleSoon: 'Sign in with Apple is coming soon.', logout: 'Sign out', loginFail: "Couldn't sign in. Please try again.",
       noBackup: 'No backed-up characters yet. Back them up on the character screen in the app to load them here.', noApp: "Don't have the app?",
       appTitle: 'Make your character in the app', appMsg: 'Creating your own AI character and emoticons from a single photo is an Avaticon app service. Get the app?',
-      getApp: 'Get the app', close: 'Close', layers: 'Layers', kPhoto: 'Photo', kSticker: 'Sticker', kFrame: 'Frame', kPen: 'Pen', kSprinkle: 'Sprinkle', noLayers: 'Nothing added yet', eraser: 'Eraser', restore: 'Restore', reset: 'Reset', removeBg: 'Remove BG', undoBg: 'Undo BG', bgWorking: 'Removing background…', bgPreparing: 'Getting ready for the first time (just a moment)…', bgFail: "Couldn't remove the background", iosSoon: 'The iOS app is coming soon!', emoticons: 'Emoticons', face: 'Face', body: 'Full body',
+      getApp: 'Get the app', close: 'Close', story: 'Story', storyFail: "Couldn't share. Save the image and post it from Instagram.", inappIOS: 'For saving and sharing, tap ⋯ at the top right and choose "Open in external browser".', inappAndroid: 'Saving and sharing may not work inside this app.', openChrome: 'Open in Chrome', longPress: 'Press and hold the image to save it', layers: 'Layers', kPhoto: 'Photo', kSticker: 'Sticker', kFrame: 'Frame', kPen: 'Pen', kSprinkle: 'Sprinkle', noLayers: 'Nothing added yet', eraser: 'Eraser', restore: 'Restore', reset: 'Reset', removeBg: 'Remove BG', undoBg: 'Undo BG', bgWorking: 'Removing background…', bgPreparing: 'Getting ready for the first time (just a moment)…', bgFail: "Couldn't remove the background", iosSoon: 'The iOS app is coming soon!', emoticons: 'Emoticons', face: 'Face', body: 'Full body',
     },
     ja: {
       photo: '写真', ratio: '比率', bg: '背景', save: '保存', undo: '元に戻す', redo: 'やり直し',
@@ -93,7 +96,7 @@
       appleSoon: 'Appleでのログインはまもなく対応します。', logout: 'ログアウト', loginFail: 'ログインできませんでした。もう一度お試しください。',
       noBackup: 'バックアップされたキャラクターがありません。アプリのキャラクター画面でバックアップすると、ここで読み込めます。', noApp: 'アプリをお持ちでない方',
       appTitle: 'マイキャラはアプリで作成', appMsg: '写真1枚で自分だけのAIキャラクターとスタンプを作るのは、Avaticonアプリのサービスです。アプリを入手しますか？',
-      getApp: 'アプリを入手', close: '閉じる', layers: 'レイヤー', kPhoto: '写真', kSticker: 'スタンプ', kFrame: 'フレーム', kPen: 'ペン', kSprinkle: 'ちりばめ', noLayers: 'まだ何も追加されていません', eraser: '消しゴム', restore: '復元', reset: 'リセット', removeBg: '背景を消す', undoBg: '背景を戻す', bgWorking: '背景を消しています…', bgPreparing: '初回の準備中です（少々お待ちください）…', bgFail: '背景を消せませんでした', iosSoon: 'iOSアプリは準備中です。もうしばらくお待ちください！', emoticons: 'スタンプ', face: '顔', body: '全身',
+      getApp: 'アプリを入手', close: '閉じる', story: 'ストーリー', storyFail: '共有できませんでした。保存してからInstagramで投稿してください。', inappIOS: '保存・共有するには、右上の ⋯ から「外部ブラウザで開く」を選んでください。', inappAndroid: 'このアプリ内では保存・共有がうまくいかない場合があります。', openChrome: 'Chromeで開く', longPress: '画像を長押しして保存してください', layers: 'レイヤー', kPhoto: '写真', kSticker: 'スタンプ', kFrame: 'フレーム', kPen: 'ペン', kSprinkle: 'ちりばめ', noLayers: 'まだ何も追加されていません', eraser: '消しゴム', restore: '復元', reset: 'リセット', removeBg: '背景を消す', undoBg: '背景を戻す', bgWorking: '背景を消しています…', bgPreparing: '初回の準備中です（少々お待ちください）…', bgFail: '背景を消せませんでした', iosSoon: 'iOSアプリは準備中です。もうしばらくお待ちください！', emoticons: 'スタンプ', face: '顔', body: '全身',
     },
   };
   // 묶음 · 그림체 이름 (앱 deco_pack_* · deco_style_* 와 같음). 없는 묶음은 index.json의 name → id
@@ -1770,15 +1773,21 @@
 
   // ---------- 저장 ----------
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  $('btnSave').onclick = () => {
+  /** 저장할 그림 (선택 표시 · 빈 프레임 점선 없이, 전체 필터 포함) */
+  function exportCanvas() {
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
-    paint(c.getContext('2d'), true);                // 선택 표시 · 빈 프레임 점선 없이
+    paint(c.getContext('2d'), true);
     if (st.cf) FX.filterCanvas(c.getContext('2d'), W, H, st.cf, st.ck);
+    return c;
+  }
+  $('btnSave').onclick = () => {
+    const c = exportCanvas();
     c.toBlob(async (blob) => {
       if (!blob) return toast(T.saveFail);
       const name = `avaticon-deco-${Date.now()}.jpg`;
       const file = new File([blob], name, { type: 'image/jpeg' });
+      if (inApp) { showForLongPress(blob); return; }   // 앱 안 브라우저는 내려받기가 막히는 경우가 많음
       try {
         // iPhone은 내려받기보다 공유 시트의 "이미지 저장"이 사진 앱으로 바로 감
         if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -1796,6 +1805,71 @@
       }
     }, 'image/jpeg', 0.92);
   };
+
+  // ---------- 스토리 공유 ----------
+  // 공유 시트에 그림 파일을 넘길 수 있는 기기에서만 (폰). 인스타 · 페북 스토리는 9:16이라 1080×1920으로 맞춤
+  const canShareFiles = (() => {
+    try { return !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(['x'], { type: 'image/jpeg' })], 'x.jpg', { type: 'image/jpeg' })] })); }
+    catch (e) { return false; }
+  })();
+  if (!canShareFiles) $('btnStory').style.display = 'none';
+  $('btnStory').onclick = () => {
+    const src = exportCanvas();
+    let c = src;
+    if (H !== 1920) {                               // 9:16이 아니면 위아래(또는 양옆)를 배경색으로 채워 가운데에
+      c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+      const g2 = c.getContext('2d'); g2.fillStyle = st.bg; g2.fillRect(0, 0, 1080, 1920);
+      const k = Math.min(1080 / W, 1920 / H);
+      g2.drawImage(src, (1080 - W * k) / 2, (1920 - H * k) / 2, W * k, H * k);
+    }
+    c.toBlob(async (blob) => {
+      if (!blob) return toast(T.storyFail);
+      const file = new File([blob], `avaticon-story-${Date.now()}.jpg`, { type: 'image/jpeg' });
+      try { await navigator.share({ files: [file] }); }
+      catch (e) { if (!e || e.name !== 'AbortError') toast(T.storyFail, 4000); }
+    }, 'image/jpeg', 0.92);
+  };
+
+  // ---------- 앱 안 브라우저 (인스타 · 페북 · 카톡 · 라인 · 네이버) ----------
+  const UA = navigator.userAgent;
+  const inApp = /Instagram|FBAN|FBAV|FB_IAB|KAKAOTALK|Line\/|NAVER\(inapp|DaumApps|everytimeApp/i.test(UA);
+  (function handleInApp() {
+    if (!inApp) return;
+    const here = location.href;
+    // 카카오톡 · 라인은 외부 브라우저로 바로 보낼 수 있음
+    if (/KAKAOTALK/i.test(UA)) { location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(here); return; }
+    if (/Line\//i.test(UA) && !/openExternalBrowser=1/.test(here)) {
+      location.href = here + (here.includes('?') ? '&' : '?') + 'openExternalBrowser=1'; return;
+    }
+    // 그 밖(인스타 · 페북 · 네이버): 위쪽에 안내 줄
+    const bar = el('div', 'inapp');
+    const msg = el('span', null, isAndroidUA() ? T.inappAndroid : T.inappIOS);
+    bar.appendChild(msg);
+    if (isAndroidUA()) {
+      const b = el('button', 'inapp-btn', T.openChrome);
+      b.onclick = () => {
+        const u = new URL(here);
+        location.href = `intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(here)};end`;
+      };
+      bar.appendChild(b);
+    }
+    const x = el('button', 'inapp-x', '✕'); x.onclick = () => { bar.remove(); fit(); };
+    bar.appendChild(x);
+    document.querySelector('.editor').insertBefore(bar, document.querySelector('.stage'));
+    requestAnimationFrame(fit);
+  })();
+  function isAndroidUA() { return /Android/i.test(UA); }
+  /** 앱 안 브라우저용 저장: 그림을 크게 띄워서 길게 눌러 저장 */
+  function showForLongPress(blob) {
+    const url = URL.createObjectURL(blob);
+    openSheet(T.longPress, (row, sh) => {
+      row.remove();
+      const im = el('img', 'lpimg'); im.src = url; im.alt = '';
+      sh.appendChild(im);
+      const ok = el('button', 'okbtn', T.ok); ok.onclick = () => closeSheet();
+      sh.appendChild(ok);
+    }, false, () => setTimeout(() => URL.revokeObjectURL(url), 1000));
+  }
 
   // ---------- 기타 ----------
   let toastT;
