@@ -13,6 +13,10 @@
  *  3a단계 (2026-12-16) 프레임 · 콜라주 (앱 DecoFrame과 같음, 그리기는 frame.js)
  *  - 프레임 모양 8 · 테두리 6종 · 색 13 · 두께 3 · 안 배경색, 빈 프레임을 누르면 사진/스티커, 조정(안 그림 옮기기·확대)
  *  - 콜라주 틀 9 · 간격 3 · 모서리 · 칸 배경색 → 사진 여러 장을 칸에 차례로
+ *  3b단계 (2026-12-16) 뿌리기 · 필터 · 펜 (앱 DecoSprinkle · DecoFilter · DecoPen과 같음, 그리기는 fx.js)
+ *  - 뿌리기 세트 6 + 고른 스티커(최대 6) · 색 6 · 빛 번짐 · 영역 · 양 · 크기 · 🎲
+ *  - 필터 8종 + 강도: 고른 항목(사진 · 스티커 · 프레임 안 사진) 또는 캔버스 전체
+ *  - 펜 4종 (펜 · 형광펜 · 네온 · 글리터) · 색 13 · 굵기 3. 펜을 켤 때마다 새 펜 레이어 1장
  *  외부 라이브러리 없음 (캔버스 직접 그림). Firebase는 fb.js(모듈)가 window.decoFB로 제공
  */
 (() => {
@@ -31,6 +35,9 @@
       ok: '확인', textHint: '여기에 입력', loading: '불러오는 중…', stickerFail: '스티커를 불러오지 못했어요', retry: '다시 시도',
       frame: '프레임', collage: '콜라주', shape: '모양', border: '테두리', thickness: '두께', adjust: '조정', style: '스타일', done: '완료',
       gap: '간격', corner: '모서리',
+      sprinkle: '뿌리기', set: '세트', glow: '글로우', area: '영역', amount: '양', size: '크기', shuffle: '🎲 랜덤 배치',
+      filter: '필터', strength: '강도', filters: ['원본', '소프트 글로우', '흑백', '따뜻하게', '차갑게', '빈티지', '밝게', '핑크', '페이드'],
+      pen: '펜', pens: ['펜', '형광펜', '네온', '글리터'],
     },
     en: {
       photo: 'Photo', ratio: 'Ratio', bg: 'Background', save: 'Save', undo: 'Undo', redo: 'Redo',
@@ -43,6 +50,9 @@
       ok: 'OK', textHint: 'Type here', loading: 'Loading…', stickerFail: "Couldn't load stickers", retry: 'Try again',
       frame: 'Frame', collage: 'Collage', shape: 'Shape', border: 'Border', thickness: 'Thickness', adjust: 'Adjust', style: 'Style', done: 'Done',
       gap: 'Spacing', corner: 'Corners',
+      sprinkle: 'Sprinkle', set: 'Set', glow: 'Glow', area: 'Area', amount: 'Amount', size: 'Size', shuffle: '🎲 Shuffle',
+      filter: 'Filter', strength: 'Strength', filters: ['Original', 'Soft glow', 'B&W', 'Warm', 'Cool', 'Vintage', 'Bright', 'Pink', 'Faded'],
+      pen: 'Pen', pens: ['Pen', 'Highlighter', 'Neon', 'Glitter'],
     },
     ja: {
       photo: '写真', ratio: '比率', bg: '背景', save: '保存', undo: '元に戻す', redo: 'やり直し',
@@ -55,6 +65,9 @@
       ok: '確認', textHint: 'ここに入力', loading: '読み込み中…', stickerFail: 'スタンプを読み込めませんでした', retry: '再試行',
       frame: 'フレーム', collage: 'コラージュ', shape: '形', border: '枠線', thickness: '太さ', adjust: '調整', style: 'スタイル', done: '完了',
       gap: '間隔', corner: '角丸',
+      sprinkle: 'ちりばめ', set: 'セット', glow: 'グロー', area: '範囲', amount: '量', size: 'サイズ', shuffle: '🎲 シャッフル',
+      filter: 'フィルター', strength: '強さ', filters: ['オリジナル', 'ソフトグロー', 'モノクロ', 'ウォーム', 'クール', 'ヴィンテージ', 'ブライト', 'ピンク', 'フェード'],
+      pen: 'ペン', pens: ['ペン', '蛍光ペン', 'ネオン', 'グリッター'],
     },
   };
   // 묶음 · 그림체 이름 (앱 deco_pack_* · deco_style_* 와 같음). 없는 묶음은 index.json의 name → id
@@ -78,7 +91,7 @@
   const SNAP = 4 * Math.PI / 180;                   // 0/90/180/270° 근처 ±4°
   const MAX_HISTORY = 30;
 
-  const st = { ratio: '916', bg: '#ffffff', items: [], sel: null };
+  const st = { ratio: '916', bg: '#ffffff', items: [], sel: null, cf: 0, ck: 80 };   // cf · ck = 캔버스 전체 필터 · 강도
   let H = RATIOS[st.ratio];
   let undoStack = [], redoStack = [];
 
@@ -150,7 +163,9 @@
     const k = view.scale * view.dpr;
     ctx.setTransform(k, 0, 0, k, 0, 0);
     paint(ctx);
-    const it = st.sel;
+    if (st.cf) FX.filterCanvas(ctx, cv.width, cv.height, st.cf, st.ck);   // 전체 필터 (화면 픽셀 크기로)
+    if (penLive) { ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); FX.drawStroke(ctx, penLive, false); ctx.restore(); }
+    const it = penItem ? null : st.sel;
     if (it) {
       const p = corners(it), lw = 2 / view.scale;
       ctx.save();
@@ -173,9 +188,11 @@
       ctx.restore();
     }
     $('emptyHint').style.display = st.items.length ? 'none' : 'flex';
-    $('itembar').classList.toggle('hidden', !st.sel);
-    $('addbar').classList.toggle('hidden', !!st.sel);
-    $('btnEdit').style.display = st.sel && st.sel.spec ? '' : 'none';
+    $('itembar').classList.toggle('hidden', !st.sel || !!penItem);
+    $('addbar').classList.toggle('hidden', !!st.sel || !!penItem);
+    $('penbar').classList.toggle('hidden', !penItem);
+    $('btnEdit').style.display = st.sel && (st.sel.spec || st.sel.sp) ? '' : 'none';
+    $('btnItemFilter').style.display = st.sel && (st.sel.kind === 'photo' || st.sel.kind === 'sticker' || (st.sel.frame && st.sel.frame.photo)) ? '' : 'none';
     const fr = st.sel && st.sel.frame;
     ['btnFramePhoto', 'btnFrameSticker', 'btnFrameStyle'].forEach((id) => { $(id).style.display = fr ? '' : 'none'; });
     $('btnFrameAdjust').style.display = fr && fr.photo ? '' : 'none';
@@ -186,12 +203,17 @@
   }
 
   // ---------- 되돌리기 ----------
-  const copyItem = (it) => (it.frame ? { ...it, frame: { ...it.frame } } : { ...it });   // 프레임 안 상태도 따로
-  const snap = () => ({ ratio: st.ratio, bg: st.bg, items: st.items.map(copyItem), selIdx: st.items.indexOf(st.sel) });
+  /** 항목 복사: 프레임 · 뿌리기 · 펜 안 상태도 따로 (획 목록 · 스티커 목록은 바꿀 때마다 새 배열이라 그대로) */
+  const copyItem = (it) => ({ ...it, frame: it.frame && { ...it.frame }, sp: it.sp && { ...it.sp }, pen: it.pen && { ...it.pen } });
+  const snap = () => ({ ratio: st.ratio, bg: st.bg, cf: st.cf, ck: st.ck, items: st.items.map(copyItem), selIdx: st.items.indexOf(st.sel) });
   function restore(s) {
-    st.ratio = s.ratio; st.bg = s.bg; H = RATIOS[st.ratio];
+    st.ratio = s.ratio; st.bg = s.bg; st.cf = s.cf; st.ck = s.ck; H = RATIOS[st.ratio];
     st.items = s.items.map(copyItem);
-    st.items.forEach((it) => { if (it.frame) it.img = DF.render(it.frame); });
+    st.items.forEach((it) => {
+      if (it.frame) it.img = DF.render(it.frame);
+      if (it.pen) it.img = FX.penRender(it.pen.strokes, it.w, it.h);
+    });
+    if (penItem) stopPen(true);
     adjustItem = null;
     st.sel = s.selIdx >= 0 ? st.items[s.selIdx] : null;
     fit();
@@ -272,7 +294,21 @@
     const dx = p.x - it.x, dy = p.y - it.y, cos = Math.cos(-it.r), sin = Math.sin(-it.r);
     const lx = dx * cos - dy * sin, ly = dx * sin + dy * cos;
     const pad = it.pad || 0;                        // 프레임: 테두리 여백은 빼고 (콜라주 옆 칸을 잘못 잡지 않게)
-    return Math.abs(lx) <= (it.w / 2 - pad) * it.s && Math.abs(ly) <= (it.h / 2 - pad) * it.s;
+    if (!(Math.abs(lx) <= (it.w / 2 - pad) * it.s && Math.abs(ly) <= (it.h / 2 - pad) * it.s)) return false;
+    if (it.kind === 'pen' || it.kind === 'sprinkle') return alphaNear(it, lx, ly);   // 캔버스 크기 레이어: 그린 곳만 잡힘
+    return true;
+  }
+  /** 누른 곳 근처(약 12px)에 그린 것이 있는지 */
+  function alphaNear(it, lx, ly) {
+    try {
+      const ix = Math.round((it.flip ? -lx : lx) / it.s + it.w / 2), iy = Math.round(ly / it.s + it.h / 2);
+      const r = Math.max(2, Math.round(12 / view.scale / it.s));
+      const x0 = Math.max(0, ix - r), y0 = Math.max(0, iy - r), w = Math.min(it.w, ix + r) - x0, h = Math.min(it.h, iy + r) - y0;
+      if (w <= 0 || h <= 0) return false;
+      const d = it.img.getContext('2d').getImageData(x0, y0, w, h).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 20) return true;
+      return false;
+    } catch (e) { return true; }
   }
   function onHandle(it, p) {
     const [hx, hy] = handlePos(it);
@@ -288,6 +324,13 @@
     cv.setPointerCapture(e.pointerId);
     const p = toDesign(e);
     pts.set(e.pointerId, p);
+    if (penItem) {                                  // 펜: 한 손가락으로 그리기 (두 번째 손가락은 무시)
+      if (pts.size === 1) {
+        penLive = { type: penType, color: penColor, width: PEN_W[penSize] / view.scale, pts: [p.x, p.y], seed: (Math.random() * 1e9) | 0 };
+        draw();
+      }
+      return;
+    }
     if (adjustItem) {
       // 조정 중: 프레임 안 그림 옮기기 · 두 손가락 확대. 프레임 밖을 누르면 조정 끝
       const a = adjustItem, f = a.frame;
@@ -309,6 +352,7 @@
         g = { mode: 'drag', it: sel, before: snap(), px: p.x, py: p.y, x0: sel.x, y0: sel.y };   // 선택 유지
       } else {
         const hit = [...st.items].reverse().find((it) => inside(it, p));
+        if (st.sel && !hit) lastSelRect = rectNorm(st.sel);
         st.sel = hit || null;
         g = hit ? { mode: 'drag', it: hit, before: snap(), px: p.x, py: p.y, x0: hit.x, y0: hit.y } : null;
         draw();
@@ -335,6 +379,11 @@
     if (!pts.has(e.pointerId)) return;
     const p = toDesign(e);
     pts.set(e.pointerId, p);
+    if (penLive) {
+      const q = penLive.pts, n = q.length;
+      if (Math.hypot(p.x - q[n - 2], p.y - q[n - 1]) * view.scale >= 2) { q.push(p.x, p.y); draw(); }
+      return;
+    }
     if (!g) return;
     const it = g.it;
     if (g.mode === 'adj' && pts.size === 1) {
@@ -368,6 +417,7 @@
   function end(e) {
     if (!pts.has(e.pointerId)) return;
     pts.delete(e.pointerId);
+    if (penLive && pts.size === 0) { finishStroke(); return; }
     if (!g) return;
     if (pts.size === 0) {
       const tapped = !g.moved && g.mode === 'drag' ? g.it : null;
@@ -392,7 +442,7 @@
   // 마우스 휠 = 확대/축소 (PC)
   cv.addEventListener('wheel', (e) => {
     const it = st.sel;
-    if (!it) return;
+    if (!it || penItem) return;
     e.preventDefault();
     const before = snap();
     if (adjustItem === it) {
@@ -408,8 +458,8 @@
 
   // ---------- 아래 도구줄 (고른 항목) ----------
   function act(fn) { return () => { if (!st.sel) return; const before = snap(); fn(st.sel); commit(before); }; }
-  $('btnDone').onclick = () => { st.sel = null; draw(); };
-  $('btnEdit').onclick = () => { if (st.sel && st.sel.spec) openTextEditor(st.sel); };
+  $('btnDone').onclick = () => { if (st.sel) lastSelRect = rectNorm(st.sel); st.sel = null; draw(); };
+  $('btnEdit').onclick = () => { if (st.sel && st.sel.spec) openTextEditor(st.sel); else if (st.sel && st.sel.sp) openSprinkle(st.sel); };
   $('btnDel').onclick = act((it) => { st.items.splice(st.items.indexOf(it), 1); st.sel = null; });
   $('btnDup').onclick = act((it) => { const c = { ...copyItem(it), x: it.x + 40, y: it.y + 40 }; st.items.splice(st.items.indexOf(it) + 1, 0, c); st.sel = c; });
   $('btnFlip').onclick = act((it) => { it.flip = !it.flip; });
@@ -425,7 +475,10 @@
   // ---------- 아래에서 올라오는 창 ----------
   const sheetBack = $('sheetBack'), sheet = $('sheet');
   /** build(row, sheet): row = 칩 줄. tall = 높이 고정(안에서 넘김) */
-  function openSheet(title, build, tall) {
+  let onSheetClose = null;                          // 창이 닫힐 때 한 번 (뿌리기: 되돌리기 한 단계로)
+  function openSheet(title, build, tall, onClose) {
+    if (onSheetClose) { const f = onSheetClose; onSheetClose = null; f(); }
+    onSheetClose = onClose || null;
     sheet.innerHTML = '';
     sheet.className = 'sheet' + (tall ? ' tall' + (tall === 'short' ? ' short' : '') : '');
     if (title) sheet.appendChild(el('h3', null, title));
@@ -433,7 +486,10 @@
     build(row, sheet);
     sheetBack.classList.add('open');
   }
-  const closeSheet = () => sheetBack.classList.remove('open');
+  const closeSheet = () => {
+    sheetBack.classList.remove('open');
+    if (onSheetClose) { const f = onSheetClose; onSheetClose = null; f(); }
+  };
   sheetBack.onclick = (e) => { if (e.target === sheetBack) closeSheet(); };
 
   $('btnRatio').onclick = () => openSheet(T.ratioTitle, (row) => {
@@ -1049,12 +1105,181 @@
     return out;
   }
 
+  // ---------- 필터 · 뿌리기 · 펜 ----------
+  const FX = window.DecoFX;
+
+  /** 항목 필터: 원본(it.src · 프레임은 frame.src)에서 다시 계산 → 여러 번 바꿔도 화질 그대로 */
+  function setItemFilter(it, f, k) {
+    if (it.frame) {
+      const fr = it.frame, base = fr.src || fr.photo;
+      if (!base) return;
+      fr.src = f ? base : null; fr.photo = f ? FX.filterImage(base, f, k) : base;
+      rerenderFrame(it);
+    } else {
+      const base = it.src || it.img;
+      it.src = f ? base : null; it.img = f ? FX.filterImage(base, f, k) : base;
+    }
+    it.filter = f; it.filterK = k;
+  }
+  $('btnItemFilter').onclick = () => {
+    const it = st.sel;
+    if (!it) return;
+    const base = it.frame ? (it.frame.src || it.frame.photo) : (it.src || it.img);
+    filterSheet(base, it.filter || 0, it.filterK == null ? 80 : it.filterK, (f, k) => {
+      if (!st.items.includes(it)) return;
+      const before = snap(); setItemFilter(it, f, k); st.sel = it; commit(before);
+    });
+  };
+  $('btnFilter').onclick = () => {
+    // 전체 필터: 지금 캔버스 모습(필터 없이)을 작게 그려 미리보기
+    const c = document.createElement('canvas'); c.width = 240; c.height = Math.round(240 * H / W);
+    const g2 = c.getContext('2d'); g2.scale(240 / W, 240 / W); paint(g2, true);
+    filterSheet(c, st.cf, st.ck, (f, k) => { const before = snap(); st.cf = f; st.ck = k; commit(before); });
+  };
+  /** 필터 미리보기 9개 + 강도. 고르면 바로 반영 (강도는 손을 뗄 때) */
+  function filterSheet(base, curF, curK, onApply) {
+    let selF = curF;
+    openSheet(null, (row, sh) => {
+      row.className = 'hrow';
+      const bw = base.naturalWidth || base.width, bh = base.naturalHeight || base.height, tk = 144 / Math.max(bw, bh);
+      const small = document.createElement('canvas'); small.width = Math.max(1, Math.round(bw * tk)); small.height = Math.max(1, Math.round(bh * tk));
+      small.getContext('2d').drawImage(base, 0, 0, small.width, small.height);
+      const cells = [];
+      const mark = () => cells.forEach((c, i) => c.classList.toggle('on', i === selF));
+      const range = el('input', 'range'); range.type = 'range'; range.min = 0; range.max = 100; range.value = curK;
+      for (let f = 0; f < FX.FILTER_COUNT; f++) {
+        const cell = el('button', 'fcell');
+        const im = f ? FX.filterImage(small, f, 100) : small;
+        const box = el('div', 'fthumb'); box.appendChild(im); cell.appendChild(box);
+        cell.appendChild(el('span', null, T.filters[f]));
+        cell.onclick = () => { selF = f; mark(); onApply(f, +range.value); };
+        cells.push(cell); row.appendChild(cell);
+      }
+      mark();
+      sh.appendChild(el('div', 'opt-t', T.strength));
+      range.onchange = () => { if (selF) onApply(selF, +range.value); };
+      sh.appendChild(range);
+    });
+  }
+
+  // 뿌리기
+  let lastSprinkle = { set: 0, color: 0, glow: true, area: 1, amount: 1, size: 1 };
+  let lastSelRect = null;                           // 마지막으로 고른 항목 자리 (캔버스 비율, "고른 항목 주변"용)
+  function rectNorm(it) {
+    const p = corners(it), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+    return { l: Math.min(...xs) / W, t: Math.min(...ys) / H, r: Math.max(...xs) / W, b: Math.max(...ys) / H };
+  }
+  const newSeed = () => (Math.random() * 2 ** 31) | 0;
+  function renderSprinkle(it) { it.img = FX.sprinkle(it.sp, W, H); it.w = it.img.width; it.h = it.img.height; }
+  $('btnSprinkle').onclick = () => {
+    // 새 뿌리기 레이어를 바로 만들고, 고를 때마다 캔버스에 바로 반영
+    const before = snap();
+    const spec = { ...lastSprinkle, seed: newSeed(), set: lastSprinkle.set === FX.CUSTOM ? 0 : lastSprinkle.set };
+    if (spec.area === 2 && !lastSelRect) spec.area = 1;
+    const it = { kind: 'sprinkle', sp: { spec, stickers: [], around: lastSelRect }, x: W / 2, y: H / 2, s: 1, r: 0, flip: false };
+    renderSprinkle(it);
+    st.items.push(it); st.sel = it;
+    commit(before);
+    openSprinkle(it);
+  };
+  function openSprinkle(it) {
+    const before = snap();
+    let changed = false;
+    const apply = (ch) => {
+      it.sp = { ...it.sp, spec: { ...it.sp.spec, ...ch } };
+      lastSprinkle = { ...it.sp.spec };
+      renderSprinkle(it); changed = true; draw();
+    };
+    openSheet(null, (row, sh) => {
+      row.remove();
+      const sp = () => it.sp.spec;
+      optRow(sh, T.set, [...FX.SET_ICONS, '🖼'].map(chipBtn), () => (sp().set === FX.CUSTOM ? FX.SET_ICONS.length : sp().set), (i) => {
+        if (i < FX.SET_ICONS.length) { apply({ set: i }); return; }
+        // 🖼 스티커를 골라 뿌리기 (누를 때마다 하나씩 · 최대 6개)
+        openStickerPicker((img) => {
+          if (!st.items.includes(it)) return;
+          const b0 = snap();
+          it.sp = { ...it.sp, stickers: [...it.sp.stickers, img].slice(-6), spec: { ...it.sp.spec, set: FX.CUSTOM } };
+          lastSprinkle = { ...it.sp.spec };
+          renderSprinkle(it); st.sel = it; commit(b0);
+          openSprinkle(it);
+        });
+      });
+      optRow(sh, T.color, FX.SP_COLORS.map((c) => (c ? swatchBtn(c) : chipBtn('🌈'))), () => sp().color, (i) => apply({ color: i }));
+      optRow(sh, T.glow, ['✕', '✨'].map(chipBtn), () => (sp().glow ? 1 : 0), (i) => apply({ glow: i === 1 }));
+      optRow(sh, T.area, ['▣', '⬚', '◎'].map(chipBtn), () => sp().area, (i) => apply({ area: i }));
+      optRow(sh, T.amount, ['·', '··', '···'].map(chipBtn), () => sp().amount, (i) => apply({ amount: i }));
+      optRow(sh, T.size, ['•', '•●', '●'].map(chipBtn), () => sp().size, (i) => apply({ size: i }));
+      const sh2 = el('button', 'okbtn purple', T.shuffle); sh2.onclick = () => apply({ seed: newSeed() });
+      const ok = el('button', 'okbtn', T.ok); ok.onclick = () => closeSheet();
+      sh.append(sh2, ok);
+    }, false, () => { if (changed && st.items.includes(it)) commit(before); });
+  }
+
+  // 펜
+  const PEN_W = [3, 7, 14];                         // 화면에서 보이는 굵기(px): 가늘게 · 보통 · 굵게
+  let penItem = null, penLive = null, penType = FX.PEN, penColor = '#000000', penSize = 1, penBefore = null;
+  $('btnPen').onclick = () => {
+    // 펜을 켤 때마다 맨 위에 새 펜 레이어 (캔버스 크기). 아무것도 안 그리고 끝내면 없앰
+    st.sel = null; adjustItem = null;
+    const it = { kind: 'pen', pen: { strokes: [] }, x: W / 2, y: H / 2, s: 1, r: 0, flip: false, w: W, h: H };
+    it.img = FX.penRender([], W, H);
+    penBefore = snap();
+    st.items.push(it);
+    penItem = it;
+    markPen();
+    draw();
+  };
+  function finishStroke() {
+    const s = penLive; penLive = null;
+    if (!penItem || !s) { draw(); return; }
+    const before = penItem.pen.strokes.length ? snap() : penBefore;   // 첫 획은 펜 레이어가 없던 때로 되돌림
+    penItem.pen = { strokes: [...penItem.pen.strokes, s] };
+    penItem.img = FX.penRender(penItem.pen.strokes, penItem.w, penItem.h);
+    commit(before);
+  }
+  /** quiet = 되돌리기 중 (기록 없이 펜만 끔) */
+  function stopPen(quiet) {
+    const it = penItem;
+    penItem = null; penLive = null;
+    if (!quiet && it && !it.pen.strokes.length) st.items.splice(st.items.indexOf(it), 1);
+    if (!quiet) draw();
+  }
+  $('btnPenDone').onclick = () => stopPen(false);
+  $('btnPenSize').onclick = () => { penSize = (penSize + 1) % PEN_W.length; markPen(); };
+  $('btnPenColor').onclick = () => openSheet(null, (row) => {
+    row.className = 'hrow';
+    TEXT_COLORS.forEach((c) => {
+      const b = swatchBtn(c); if (c === penColor) b.classList.add('on');
+      b.onclick = () => { penColor = c; markPen(); closeSheet(); };
+      row.appendChild(b);
+    });
+  });
+  $('btnPenType').onclick = () => openSheet(null, (row, sh) => {
+    row.remove();
+    const grid = el('div', 'pengrid'); sh.appendChild(grid);
+    const light = luminance(penColor) > 0.78;     // 흰색처럼 밝은 색은 어두운 바탕에서 보여 줌
+    FX.PEN_TYPES.forEach((t, i) => {
+      const b = el('button', 'pencell' + (t === penType ? ' on' : ''));
+      const pv = FX.penPreview(t, penColor, 160, 80); if (light) pv.classList.add('dark');
+      b.append(pv, el('span', null, T.pens[i]));
+      b.onclick = () => { penType = t; markPen(); closeSheet(); };
+      grid.appendChild(b);
+    });
+  });
+  function markPen() {
+    $('penDot').style.background = penColor;
+    $('btnPenSize').style.fontSize = [12, 18, 26][penSize] + 'px';
+    $('btnPenType').textContent = T.pens[FX.PEN_TYPES.indexOf(penType)];
+  }
+
   // ---------- 저장 ----------
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   $('btnSave').onclick = () => {
     const c = document.createElement('canvas');
     c.width = W; c.height = H;
     paint(c.getContext('2d'), true);                // 선택 표시 · 빈 프레임 점선 없이
+    if (st.cf) FX.filterCanvas(c.getContext('2d'), W, H, st.cf, st.ck);
     c.toBlob(async (blob) => {
       if (!blob) return toast(T.saveFail);
       const name = `avaticon-deco-${Date.now()}.jpg`;
@@ -1091,7 +1316,7 @@
     const typing = /^(TEXTAREA|INPUT)$/.test(document.activeElement && document.activeElement.tagName);
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); (e.shiftKey ? $('btnRedo') : $('btnUndo')).click(); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && st.sel && document.activeElement === document.body) $('btnDel').click();
-    else if (e.key === 'Escape') { if (sheetBack.classList.contains('open')) closeSheet(); else { st.sel = null; adjustItem = null; draw(); } }
+    else if (e.key === 'Escape') { if (sheetBack.classList.contains('open')) closeSheet(); else if (penItem) stopPen(false); else { st.sel = null; adjustItem = null; draw(); } }
   });
 
   fit();

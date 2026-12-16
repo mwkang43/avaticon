@@ -44,8 +44,17 @@
     <button class="tool" id="btnText"><span class="ti">Aa</span><span data-t="text"></span></button>
     <button class="tool" id="btnFrame"><span class="ti">🔲</span><span data-t="frame"></span></button>
     <button class="tool" id="btnCollage"><span class="ti">▦</span><span data-t="collage"></span></button>
+    <button class="tool" id="btnSprinkle"><span class="ti">✨</span><span data-t="sprinkle"></span></button>
+    <button class="tool" id="btnPen"><span class="ti">✏️</span><span data-t="pen"></span></button>
+    <button class="tool" id="btnFilter"><span class="ti">🎞</span><span data-t="filter"></span></button>
     <button class="tool" id="btnRatio"><span class="ti">▭</span><span data-t="ratio"></span></button>
     <button class="tool" id="btnBg"><span class="ti">🎨</span><span data-t="bg"></span></button>
+  </div>
+  <div class="penbar hidden" id="penbar">
+    <button class="ic done" id="btnPenDone" aria-label="OK">✓</button>
+    <button class="ic" id="btnPenColor"><span class="pendot" id="penDot"></span></button>
+    <button class="ic" id="btnPenSize">●</button>
+    <button class="ic pentype" id="btnPenType"></button>
   </div>
   <div class="itembar hidden" id="itembar">
     <button class="ic done" id="btnDone" aria-label="OK">✓</button>
@@ -54,6 +63,7 @@
     <button class="ic" id="btnFrameSticker" data-t="sticker" style="display:none"></button>
     <button class="ic" id="btnFrameStyle" data-t="style" style="display:none"></button>
     <button class="ic" id="btnFrameAdjust" data-t="adjust" style="display:none"></button>
+    <button class="ic" id="btnItemFilter" data-t="filter" style="display:none"></button>
     <button class="ic" id="btnDel" data-t="del"></button>
     <button class="ic" id="btnDup" data-t="dup"></button>
     <button class="ic" id="btnFlip" data-t="flip"></button>
@@ -74,7 +84,7 @@
   <h3>Is it really free?</h3><p>Yes. No sign-up, and no watermark on your saved images.</p>
   <h3>Are my photos uploaded?</h3><p>No. Your photos are processed only on your device (in your browser) and are never uploaded.</p>
   <h3>Does it work on my phone?</h3><p>Yes. Pinch to zoom and rotate in Android and iPhone browsers.</p>
-  <h3>What can I add?</h3><p>Free cute stickers like hearts, stars and ribbons, symbols and kaomoji, handwriting fonts and speech bubbles, heart, star and polaroid photo frames, and collages.</p>
+  <h3>What can I add?</h3><p>Free cute stickers like hearts, stars and ribbons, symbols and kaomoji, handwriting fonts and speech bubbles, heart, star and polaroid photo frames, collages, sparkle sprinkles, filters, and highlighter and neon pens.</p>
   <p><a class="back" href="../../">← About the Avaticon app</a></p>
   <p class="langs">Other languages: <a href="../ko/" hreflang="ko">한국어</a> <a href="../ja/" hreflang="ja">日本語</a></p>
 </article>
@@ -82,6 +92,7 @@
 <div class="sheet-back" id="sheetBack"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="../frame.js"></script>
+<script src="../fx.js"></script>
 <script src="../app.js"></script>
 <script type="module" src="../fb.js"></script>
 </body>

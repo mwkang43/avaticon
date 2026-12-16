@@ -1,4 +1,4 @@
-/* 아바티콘 무료 사꾸 편집기 — 1단계 뼈대 + 2단계 재료(스티커 · 특수문자 · 글자) + 3a 프레임 · 콜라주 */
+/* 아바티콘 무료 사꾸 편집기 — 1단계 뼈대 + 2단계 재료(스티커 · 특수문자 · 글자) + 3a 프레임 · 콜라주 + 3b 뿌리기 · 필터 · 펜 */
 :root {
   --pink: #ff4fa3;
   --bar: rgba(0, 0, 0, .55);
@@ -99,3 +99,22 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .colgrid { display: flex; flex-wrap: wrap; gap: 10px; }
 .colcell { padding: 2px; background: #ddd; border-radius: 6px; line-height: 0; }
 .colcell canvas { width: 41px; height: 72px; display: block; border-radius: 4px; }
+
+/* 3b 필터 · 뿌리기 · 펜 */
+.fcell { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px; border-radius: 10px; font-size: 11px; color: #222; }
+.fcell.on { box-shadow: inset 0 0 0 3px var(--pink); }
+.fthumb { width: 72px; height: 72px; border-radius: 8px; overflow: hidden; background: #eee; display: flex; align-items: center; justify-content: center; }
+.fthumb canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.range { width: 100%; accent-color: var(--pink); margin: 4px 0 8px; }
+.okbtn.purple { background: #7e57c2; margin-top: 16px; }
+.okbtn.purple + .okbtn { margin-top: 8px; }
+.penbar { display: flex; align-items: center; gap: 8px; background: #111; padding: 6px 10px calc(6px + env(safe-area-inset-bottom)); }
+.penbar.hidden { display: none; }
+.penbar .ic { color: #fff; min-width: 48px; height: 44px; }
+.pendot { display: inline-block; width: 24px; height: 24px; border-radius: 50%; box-shadow: 0 0 0 2px #fff; vertical-align: middle; }
+.penbar .pentype { font-size: 15px; padding: 0 14px; background: rgba(255,255,255,.12); border-radius: 22px; }
+.pengrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.pencell { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 4px; border-radius: 10px; font-size: 12px; color: #222; }
+.pencell.on { box-shadow: inset 0 0 0 2px var(--pink); }
+.pencell canvas { width: 100%; height: 40px; background: #f3f3f3; border-radius: 6px; object-fit: contain; }
+.pencell canvas.dark { background: #333; }

@@ -44,8 +44,17 @@
     <button class="tool" id="btnText"><span class="ti">Aa</span><span data-t="text"></span></button>
     <button class="tool" id="btnFrame"><span class="ti">🔲</span><span data-t="frame"></span></button>
     <button class="tool" id="btnCollage"><span class="ti">▦</span><span data-t="collage"></span></button>
+    <button class="tool" id="btnSprinkle"><span class="ti">✨</span><span data-t="sprinkle"></span></button>
+    <button class="tool" id="btnPen"><span class="ti">✏️</span><span data-t="pen"></span></button>
+    <button class="tool" id="btnFilter"><span class="ti">🎞</span><span data-t="filter"></span></button>
     <button class="tool" id="btnRatio"><span class="ti">▭</span><span data-t="ratio"></span></button>
     <button class="tool" id="btnBg"><span class="ti">🎨</span><span data-t="bg"></span></button>
+  </div>
+  <div class="penbar hidden" id="penbar">
+    <button class="ic done" id="btnPenDone" aria-label="OK">✓</button>
+    <button class="ic" id="btnPenColor"><span class="pendot" id="penDot"></span></button>
+    <button class="ic" id="btnPenSize">●</button>
+    <button class="ic pentype" id="btnPenType"></button>
   </div>
   <div class="itembar hidden" id="itembar">
     <button class="ic done" id="btnDone" aria-label="OK">✓</button>
@@ -54,6 +63,7 @@
     <button class="ic" id="btnFrameSticker" data-t="sticker" style="display:none"></button>
     <button class="ic" id="btnFrameStyle" data-t="style" style="display:none"></button>
     <button class="ic" id="btnFrameAdjust" data-t="adjust" style="display:none"></button>
+    <button class="ic" id="btnItemFilter" data-t="filter" style="display:none"></button>
     <button class="ic" id="btnDel" data-t="del"></button>
     <button class="ic" id="btnDup" data-t="dup"></button>
     <button class="ic" id="btnFlip" data-t="flip"></button>
@@ -74,7 +84,7 @@
   <h3>本当に無料ですか？</h3><p>はい。登録不要で無料、保存した画像に透かしも入りません。</p>
   <h3>写真はアップロードされますか？</h3><p>いいえ。写真は端末（ブラウザ）の中だけで処理され、どこにもアップロードされません。</p>
   <h3>スマホでも使えますか？</h3><p>はい。Android と iPhone のブラウザで、2本指で拡大・回転しながらデコできます。</p>
-  <h3>どんなデコができますか？</h3><p>ハート・星・リボンなどのかわいい無料スタンプ、記号・顔文字、手書き風フォントの文字と吹き出し、ハート・星・ポラロイドの写真フレームとコラージュが使えます。</p>
+  <h3>どんなデコができますか？</h3><p>ハート・星・リボンなどのかわいい無料スタンプ、記号・顔文字、手書き風フォントの文字と吹き出し、ハート・星・ポラロイドの写真フレームとコラージュ、キラキラのちりばめ、フィルター、蛍光ペン・ネオンペンが使えます。</p>
   <p><a class="back" href="../../">← Avaticon アプリの紹介</a></p>
   <p class="langs">他の言語: <a href="../ko/" hreflang="ko">한국어</a> <a href="../en/" hreflang="en">English</a></p>
 </article>
@@ -82,6 +92,7 @@
 <div class="sheet-back" id="sheetBack"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast" role="status"></div>
 <script src="../frame.js"></script>
+<script src="../fx.js"></script>
 <script src="../app.js"></script>
 <script type="module" src="../fb.js"></script>
 </body>
