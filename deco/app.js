@@ -20,7 +20,9 @@
  *  4a단계 (2026-12-16) 내 캐릭터 불러오기 · 앱 받기 안내
  *  - 스티커 창 맨 앞 "내 캐릭터": 앱과 같은 Google 계정으로 로그인 → 앱이 백업한 이모티콘 · 얼굴 · 전신(의상)
  *  - 불러올 게 없으면 "앱에서 만드는 서비스예요. 앱을 받을까요?" → 기기에 맞는 스토어
- *  외부 라이브러리 없음 (캔버스 직접 그림). Firebase는 fb.js(모듈)가 window.decoFB로 제공
+ *  4b단계 (2026-12-16) 배경 지우기 (브라우저 안, bg.js): 사람 사진은 MediaPipe, 그 밖은 U²-Netp
+ *  - 사진 · 스티커 · 프레임 안 그림에 "배경 지우기" ↔ "배경 되돌리기", 내 캐릭터 전신 · 의상은 넣을 때 자동
+ *  외부 라이브러리 없음 (캔버스 직접 그림, 배경 지우기만 처음 쓸 때 받음). Firebase는 fb.js(모듈)가 window.decoFB로 제공
  */
 (() => {
   'use strict';
@@ -45,7 +47,7 @@
       appleSoon: 'Apple 계정 로그인은 곧 지원돼요.', logout: '로그아웃', loginFail: '로그인하지 못했어요. 다시 시도해 주세요.',
       noBackup: '백업된 캐릭터가 없어요. 앱의 캐릭터 화면에서 백업하면 여기서 불러올 수 있어요.', noApp: '앱이 없나요?',
       appTitle: '앱에서 만드는 내 캐릭터', appMsg: '사진 한 장으로 나만의 AI 캐릭터와 이모티콘을 만드는 건 아바티콘 앱 서비스예요. 앱을 받을까요?',
-      getApp: '앱 받기', close: '닫기', iosSoon: 'iOS 앱은 준비 중이에요. 곧 만나요!', emoticons: '이모티콘', face: '얼굴', body: '전신',
+      getApp: '앱 받기', close: '닫기', removeBg: '배경 지우기', undoBg: '배경 되돌리기', bgWorking: '배경 지우는 중…', bgPreparing: '처음 한 번 준비 중이에요 (잠시만요)…', bgFail: '배경을 지우지 못했어요', iosSoon: 'iOS 앱은 준비 중이에요. 곧 만나요!', emoticons: '이모티콘', face: '얼굴', body: '전신',
     },
     en: {
       photo: 'Photo', ratio: 'Ratio', bg: 'Background', save: 'Save', undo: 'Undo', redo: 'Redo',
@@ -65,7 +67,7 @@
       appleSoon: 'Sign in with Apple is coming soon.', logout: 'Sign out', loginFail: "Couldn't sign in. Please try again.",
       noBackup: 'No backed-up characters yet. Back them up on the character screen in the app to load them here.', noApp: "Don't have the app?",
       appTitle: 'Make your character in the app', appMsg: 'Creating your own AI character and emoticons from a single photo is an Avaticon app service. Get the app?',
-      getApp: 'Get the app', close: 'Close', iosSoon: 'The iOS app is coming soon!', emoticons: 'Emoticons', face: 'Face', body: 'Full body',
+      getApp: 'Get the app', close: 'Close', removeBg: 'Remove BG', undoBg: 'Undo BG', bgWorking: 'Removing background…', bgPreparing: 'Getting ready for the first time (just a moment)…', bgFail: "Couldn't remove the background", iosSoon: 'The iOS app is coming soon!', emoticons: 'Emoticons', face: 'Face', body: 'Full body',
     },
     ja: {
       photo: '写真', ratio: '比率', bg: '背景', save: '保存', undo: '元に戻す', redo: 'やり直し',
@@ -85,7 +87,7 @@
       appleSoon: 'Appleでのログインはまもなく対応します。', logout: 'ログアウト', loginFail: 'ログインできませんでした。もう一度お試しください。',
       noBackup: 'バックアップされたキャラクターがありません。アプリのキャラクター画面でバックアップすると、ここで読み込めます。', noApp: 'アプリをお持ちでない方',
       appTitle: 'マイキャラはアプリで作成', appMsg: '写真1枚で自分だけのAIキャラクターとスタンプを作るのは、Avaticonアプリのサービスです。アプリを入手しますか？',
-      getApp: 'アプリを入手', close: '閉じる', iosSoon: 'iOSアプリは準備中です。もうしばらくお待ちください！', emoticons: 'スタンプ', face: '顔', body: '全身',
+      getApp: 'アプリを入手', close: '閉じる', removeBg: '背景を消す', undoBg: '背景を戻す', bgWorking: '背景を消しています…', bgPreparing: '初回の準備中です（少々お待ちください）…', bgFail: '背景を消せませんでした', iosSoon: 'iOSアプリは準備中です。もうしばらくお待ちください！', emoticons: 'スタンプ', face: '顔', body: '全身',
     },
   };
   // 묶음 · 그림체 이름 (앱 deco_pack_* · deco_style_* 와 같음). 없는 묶음은 index.json의 name → id
@@ -210,6 +212,9 @@
     $('addbar').classList.toggle('hidden', !!st.sel || !!penItem);
     $('penbar').classList.toggle('hidden', !penItem);
     $('btnEdit').style.display = st.sel && (st.sel.spec || st.sel.sp) ? '' : 'none';
+    const bgIt = st.sel && (st.sel.kind === 'photo' || st.sel.kind === 'sticker' || (st.sel.frame && st.sel.frame.photo));
+    $('btnBgRemove').style.display = bgIt ? '' : 'none';
+    if (bgIt) $('btnBgRemove').textContent = (st.sel.frame ? st.sel.frame.bgOrig : st.sel.bgOrig) ? T.undoBg : T.removeBg;
     $('btnItemFilter').style.display = st.sel && (st.sel.kind === 'photo' || st.sel.kind === 'sticker' || (st.sel.frame && st.sel.frame.photo)) ? '' : 'none';
     const fr = st.sel && st.sel.frame;
     ['btnFramePhoto', 'btnFrameSticker', 'btnFrameStyle'].forEach((id) => { $(id).style.display = fr ? '' : 'none'; });
@@ -722,7 +727,7 @@
       if (!stillHere() || myPick !== ch.id) return;
       // 앱 스티커 창과 같은 순서: 이모티콘(최근 것 먼저) → 얼굴 → 전신 · 의상
       const paths = [...myEmo.get(ch.id), ch.face, ...ch.bodies].filter((p, i, a) => p && a.indexOf(p) === i);
-      lazyGrid(grid, paths, fb, onPick);
+      lazyGrid(grid, paths, fb, onPick, new Set(ch.bodies));
       grid.appendChild(logoutLink(fb, acc, topRow, grid, onPick));
     }).catch(() => {
       if (!stillHere()) return;
@@ -750,7 +755,7 @@
     return b;
   }
   /** 보이는 칸만 그림을 받음 (이모티콘이 수백 개여도 가볍게) */
-  function lazyGrid(grid, paths, fb, onPick) {
+  function lazyGrid(grid, paths, fb, onPick, autoBg) {
     const io = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => ents.forEach((en) => {
       if (!en.isIntersecting) return;
       io.unobserve(en.target); load(en.target);
@@ -762,8 +767,10 @@
       b.onclick = async () => {
         try {
           const u = await fb.imageUrl(p);
-          const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+          let img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
           closeSheet();
+          // 전신 · 의상은 배경이 있는 그림이라 넣을 때 자동으로 지움 (앱과 같음). 실패하면 그대로
+          if (autoBg && autoBg.has(p) && !hasAlphaCorner(img)) img = (await removeBgImage(img, 'other')) || img;
           if (onPick) onPick(img); else addImage(img, 'sticker');
         } catch (e) { toast(T.loadFail); }
       };
@@ -1444,6 +1451,56 @@
     $('btnPenType').textContent = T.pens[FX.PEN_TYPES.indexOf(penType)];
   }
 
+  // ---------- 배경 지우기 ----------
+  let bgBusy = false;
+  /** 그림 하나의 배경을 지운 캔버스 (실패하면 null). 처리 중에는 안내를 띄워 둠 */
+  async function removeBgImage(img, kind) {
+    if (!window.DecoBG) { toast(T.bgFail); return null; }
+    bgBusy = true;
+    toast(window.DecoBG.firstTime(kind) ? T.bgPreparing : T.bgWorking, 120000);
+    try { const r = await window.DecoBG.remove(img, kind); hideToast(); return r; }
+    catch (e) { toast(T.bgFail); return null; }
+    finally { bgBusy = false; }
+  }
+  /** 네 모서리 중 하나라도 투명하면 이미 배경이 없는 그림 (앱 hasTransparency와 같음) */
+  function hasAlphaCorner(img) {
+    try {
+      const [w, h] = [img.naturalWidth || img.width, img.naturalHeight || img.height];
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+      return [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]].some(([x, y]) => g.getImageData(x, y, 1, 1).data[3] < 16);
+    } catch (e) { return false; }
+  }
+  /** 필터 전 원본(base)을 바꾸고, 필터가 있으면 다시 입힘 */
+  function setBase(it, base) {
+    const fr = it.frame;
+    if (fr) {
+      if (fr.src) { fr.src = base; fr.photo = FX.filterImage(base, it.filter, it.filterK); } else fr.photo = base;
+      rerenderFrame(it);
+    } else if (it.src) { it.src = base; it.img = FX.filterImage(base, it.filter, it.filterK); }
+    else it.img = base;
+  }
+  $('btnBgRemove').onclick = async () => {
+    const it = st.sel;
+    if (!it || bgBusy) return;
+    const fr = it.frame, holder = fr || it;
+    if (holder.bgOrig) {                            // 배경 되돌리기
+      const before = snap(); const orig = holder.bgOrig; holder.bgOrig = null; setBase(it, orig); commit(before);
+      return;
+    }
+    const base = fr ? (fr.src || fr.photo) : (it.src || it.img);
+    if (!base) return;
+    // 사람 사진은 MediaPipe, 그 밖(스티커 · 캐릭터 · 프레임 안 스티커)은 U²-Netp
+    const kind = (it.kind === 'photo' || (fr && !fr.fit)) ? 'photo' : 'other';
+    const out = await removeBgImage(base, kind);
+    if (!out || !st.items.includes(it)) return;
+    const before = snap();
+    holder.bgOrig = base;
+    setBase(it, out);
+    st.sel = it;
+    commit(before);
+  };
+
   // ---------- 저장 ----------
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   $('btnSave').onclick = () => {
@@ -1475,9 +1532,9 @@
 
   // ---------- 기타 ----------
   let toastT;
-  function toast(msg) {
+  function toast(msg, ms) {
     const t = $('toast'); t.textContent = msg; t.classList.add('show');
-    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+    clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms || 2200);
   }
   function hideToast() { clearTimeout(toastT); $('toast').classList.remove('show'); }
   window.addEventListener('beforeunload', (e) => { if (st.items.length) { e.preventDefault(); e.returnValue = T.leave; } });
