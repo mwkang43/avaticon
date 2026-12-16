@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://avaticon.app/</loc>
+    <lastmod>2026-12-16</lastmod>
+  </url>
+  <url>
+    <loc>https://avaticon.app/deco/ko/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://avaticon.app/deco/ko/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avaticon.app/deco/en/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://avaticon.app/deco/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://avaticon.app/deco/en/"/>
+  </url>
+  <url>
+    <loc>https://avaticon.app/deco/en/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://avaticon.app/deco/ko/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avaticon.app/deco/en/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://avaticon.app/deco/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://avaticon.app/deco/en/"/>
+  </url>
+  <url>
+    <loc>https://avaticon.app/deco/ja/</loc>
+    <lastmod>2026-12-16</lastmod>
+    <xhtml:link rel="alternate" hreflang="ko" href="https://avaticon.app/deco/ko/"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://avaticon.app/deco/en/"/>
+    <xhtml:link rel="alternate" hreflang="ja" href="https://avaticon.app/deco/ja/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://avaticon.app/deco/en/"/>
+  </url>
+</urlset>
