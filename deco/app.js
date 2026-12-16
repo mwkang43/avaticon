@@ -22,6 +22,8 @@
  *  - 불러올 게 없으면 "앱에서 만드는 서비스예요. 앱을 받을까요?" → 기기에 맞는 스토어
  *  4b단계 (2026-12-16) 배경 지우기 (브라우저 안, bg.js): U²-Netp + 가장자리 다듬기 (사람 사진도 같음, 12-16 비교 후 결정)
  *  - 사진 · 스티커 · 프레임 안 그림에 "배경 지우기" ↔ "배경 되돌리기", 내 캐릭터 얼굴 · 전신 · 의상은 넣을 때 자동
+ *  4c단계 (2026-12-16) 지우개 · 복원 · 처음으로 (항목마다 붓 획으로 기억 → 되돌리기 가벼움), 지우개 · 펜 중 확대 보기
+ *  - 두 손가락 1~6배 확대 · 이동 (두 번째 손가락이 닿으면 방금 획 취소), PC는 휠로 확대, 1× 버튼으로 원래대로. 붓 굵기는 화면 크기 그대로
  *  외부 라이브러리 없음 (캔버스 직접 그림, 배경 지우기만 처음 쓸 때 받음). Firebase는 fb.js(모듈)가 window.decoFB로 제공
  */
 (() => {
@@ -47,7 +49,7 @@
       appleSoon: 'Apple 계정 로그인은 곧 지원돼요.', logout: '로그아웃', loginFail: '로그인하지 못했어요. 다시 시도해 주세요.',
       noBackup: '백업된 캐릭터가 없어요. 앱의 캐릭터 화면에서 백업하면 여기서 불러올 수 있어요.', noApp: '앱이 없나요?',
       appTitle: '앱에서 만드는 내 캐릭터', appMsg: '사진 한 장으로 나만의 AI 캐릭터와 이모티콘을 만드는 건 아바티콘 앱 서비스예요. 앱을 받을까요?',
-      getApp: '앱 받기', close: '닫기', removeBg: '배경 지우기', undoBg: '배경 되돌리기', bgWorking: '배경 지우는 중…', bgPreparing: '처음 한 번 준비 중이에요 (잠시만요)…', bgFail: '배경을 지우지 못했어요', iosSoon: 'iOS 앱은 준비 중이에요. 곧 만나요!', emoticons: '이모티콘', face: '얼굴', body: '전신',
+      getApp: '앱 받기', close: '닫기', eraser: '지우개', restore: '복원', reset: '처음으로', removeBg: '배경 지우기', undoBg: '배경 되돌리기', bgWorking: '배경 지우는 중…', bgPreparing: '처음 한 번 준비 중이에요 (잠시만요)…', bgFail: '배경을 지우지 못했어요', iosSoon: 'iOS 앱은 준비 중이에요. 곧 만나요!', emoticons: '이모티콘', face: '얼굴', body: '전신',
     },
     en: {
       photo: 'Photo', ratio: 'Ratio', bg: 'Background', save: 'Save', undo: 'Undo', redo: 'Redo',
@@ -67,7 +69,7 @@
       appleSoon: 'Sign in with Apple is coming soon.', logout: 'Sign out', loginFail: "Couldn't sign in. Please try again.",
       noBackup: 'No backed-up characters yet. Back them up on the character screen in the app to load them here.', noApp: "Don't have the app?",
       appTitle: 'Make your character in the app', appMsg: 'Creating your own AI character and emoticons from a single photo is an Avaticon app service. Get the app?',
-      getApp: 'Get the app', close: 'Close', removeBg: 'Remove BG', undoBg: 'Undo BG', bgWorking: 'Removing background…', bgPreparing: 'Getting ready for the first time (just a moment)…', bgFail: "Couldn't remove the background", iosSoon: 'The iOS app is coming soon!', emoticons: 'Emoticons', face: 'Face', body: 'Full body',
+      getApp: 'Get the app', close: 'Close', eraser: 'Eraser', restore: 'Restore', reset: 'Reset', removeBg: 'Remove BG', undoBg: 'Undo BG', bgWorking: 'Removing background…', bgPreparing: 'Getting ready for the first time (just a moment)…', bgFail: "Couldn't remove the background", iosSoon: 'The iOS app is coming soon!', emoticons: 'Emoticons', face: 'Face', body: 'Full body',
     },
     ja: {
       photo: '写真', ratio: '比率', bg: '背景', save: '保存', undo: '元に戻す', redo: 'やり直し',
@@ -87,7 +89,7 @@
       appleSoon: 'Appleでのログインはまもなく対応します。', logout: 'ログアウト', loginFail: 'ログインできませんでした。もう一度お試しください。',
       noBackup: 'バックアップされたキャラクターがありません。アプリのキャラクター画面でバックアップすると、ここで読み込めます。', noApp: 'アプリをお持ちでない方',
       appTitle: 'マイキャラはアプリで作成', appMsg: '写真1枚で自分だけのAIキャラクターとスタンプを作るのは、Avaticonアプリのサービスです。アプリを入手しますか？',
-      getApp: 'アプリを入手', close: '閉じる', removeBg: '背景を消す', undoBg: '背景を戻す', bgWorking: '背景を消しています…', bgPreparing: '初回の準備中です（少々お待ちください）…', bgFail: '背景を消せませんでした', iosSoon: 'iOSアプリは準備中です。もうしばらくお待ちください！', emoticons: 'スタンプ', face: '顔', body: '全身',
+      getApp: 'アプリを入手', close: '閉じる', eraser: '消しゴム', restore: '復元', reset: 'リセット', removeBg: '背景を消す', undoBg: '背景を戻す', bgWorking: '背景を消しています…', bgPreparing: '初回の準備中です（少々お待ちください）…', bgFail: '背景を消せませんでした', iosSoon: 'iOSアプリは準備中です。もうしばらくお待ちください！', emoticons: 'スタンプ', face: '顔', body: '全身',
     },
   };
   // 묶음 · 그림체 이름 (앱 deco_pack_* · deco_style_* 와 같음). 없는 묶음은 index.json의 name → id
@@ -118,7 +120,8 @@
   // ---------- 화면 요소 ----------
   const $ = (id) => document.getElementById(id);
   const cv = $('cv'), ctx = cv.getContext('2d'), stage = $('stage');
-  let view = { scale: 1, dpr: 1 };                  // 설계 단위 → 화면 픽셀
+  let view = { scale: 1, dpr: 1, z: 1, px: 0, py: 0 };   // 설계 단위 → 화면 픽셀. z · px · py = 지우개 · 펜 중 확대 (보이는 왼쪽 위)
+  const es = () => view.scale * view.z;             // 지금 화면에서 설계 단위 1의 크기(px)
 
   // 문구 채우기 (data-t="키")
   document.querySelectorAll('[data-t]').forEach((el) => { el.textContent = T[el.dataset.t] || el.textContent; });
@@ -150,8 +153,41 @@
     c.translate(it.x, it.y);
     c.rotate(it.r);
     c.scale(it.s * (it.flip ? -1 : 1), it.s);
-    c.drawImage(it.img, -it.w / 2, -it.h / 2, it.w, it.h);
+    c.drawImage(maskedImg(it, it === eraseItem ? eraseLive : null), -it.w / 2, -it.h / 2, it.w, it.h);
     c.restore();
+  }
+
+  // ---------- 지우개 마스크 (획 목록 → 그림) ----------
+  /** 지운 자리 판: 처음엔 모두 남김, 지우개 획은 빼고 복원 획은 다시 채움 */
+  function maskOf(it, strokes) {
+    const m = document.createElement('canvas'); m.width = it.img.width || it.w; m.height = it.img.height || it.h;
+    const g2 = m.getContext('2d');
+    g2.fillStyle = '#000'; g2.fillRect(0, 0, m.width, m.height);
+    g2.lineCap = 'round'; g2.lineJoin = 'round'; g2.strokeStyle = '#000';
+    for (const k of strokes) {
+      g2.globalCompositeOperation = k.mode === 'r' ? 'source-over' : 'destination-out';
+      g2.lineWidth = k.w;
+      g2.beginPath();
+      const q = k.pts;
+      g2.moveTo(q[0], q[1]);
+      if (q.length === 2) g2.lineTo(q[0] + 0.01, q[1]);
+      for (let i = 2; i < q.length; i += 2) g2.lineTo(q[i], q[i + 1]);
+      g2.stroke();
+    }
+    return m;
+  }
+  /** 지운 자리를 뺀 그림 (획이 없으면 원래 그림). 바뀌지 않으면 저장해 둔 것을 씀 */
+  function maskedImg(it, live) {
+    const strokes = it.erase || [];
+    if (!strokes.length && !live) return it.img;
+    if (!live && it._mk && it._mkImg === it.img && it._mkErase === strokes) return it._mk;
+    const m = maskOf(it, live ? strokes.concat([live]) : strokes);
+    const o = document.createElement('canvas'); o.width = m.width; o.height = m.height;
+    const g2 = o.getContext('2d');
+    g2.drawImage(it.img, 0, 0, o.width, o.height);
+    g2.globalCompositeOperation = 'destination-in'; g2.drawImage(m, 0, 0);
+    if (!live) { it._mk = o; it._mkImg = it.img; it._mkErase = strokes; }
+    return o;
   }
 
   function paint(c, exp) {                          // 화면 · 저장 공통 (설계 단위)
@@ -180,12 +216,23 @@
   }
 
   function draw() {
-    const k = view.scale * view.dpr;
-    ctx.setTransform(k, 0, 0, k, 0, 0);
+    const k = view.scale * view.dpr * view.z;
+    const setT = () => ctx.setTransform(k, 0, 0, k, -view.px * k, -view.py * k);
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#888'; ctx.fillRect(0, 0, cv.width, cv.height);
+    setT();
     paint(ctx);
     if (st.cf) FX.filterCanvas(ctx, cv.width, cv.height, st.cf, st.ck);   // 전체 필터 (화면 픽셀 크기로)
-    if (penLive) { ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0); FX.drawStroke(ctx, penLive, false); ctx.restore(); }
-    const it = penItem ? null : st.sel;
+    setT();
+    if (penLive) FX.drawStroke(ctx, penLive, false);
+    if (eraseItem) {
+      // 지우개: 대상 항목 테두리(하늘색) + PC에서는 붓 크기 동그라미
+      const p = corners(eraseItem);
+      ctx.save(); ctx.lineWidth = 2 / es(); ctx.strokeStyle = '#26c6da'; ctx.setLineDash([8 / es(), 6 / es()]);
+      ctx.beginPath(); p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.stroke();
+      if (hoverPt) { ctx.setLineDash([]); ctx.strokeStyle = '#333'; ctx.beginPath(); ctx.arc(hoverPt.x, hoverPt.y, ERASE_W[eraseSize] / 2 / es(), 0, Math.PI * 2); ctx.stroke(); }
+      ctx.restore();
+    }
+    const it = penItem || eraseItem ? null : st.sel;
     if (it) {
       const p = corners(it), lw = 2 / view.scale;
       ctx.save();
@@ -208,9 +255,16 @@
       ctx.restore();
     }
     $('emptyHint').style.display = st.items.length ? 'none' : 'flex';
-    $('itembar').classList.toggle('hidden', !st.sel || !!penItem);
-    $('addbar').classList.toggle('hidden', !!st.sel || !!penItem);
+    const drawMode = !!(penItem || eraseItem);
+    $('itembar').classList.toggle('hidden', !st.sel || drawMode);
+    $('addbar').classList.toggle('hidden', !!st.sel || drawMode);
     $('penbar').classList.toggle('hidden', !penItem);
+    $('erasebar').classList.toggle('hidden', !eraseItem);
+    document.querySelectorAll('.zoom1').forEach((b) => { b.style.display = view.z > 1.01 ? '' : 'none'; });
+    if (eraseItem) {
+      $('btnEraseE').classList.toggle('on', eraseMode === 'e'); $('btnEraseR').classList.toggle('on', eraseMode === 'r');
+      $('btnEraseSize').style.fontSize = [12, 18, 26][eraseSize] + 'px';
+    }
     $('btnEdit').style.display = st.sel && (st.sel.spec || st.sel.sp) ? '' : 'none';
     const bgIt = st.sel && (st.sel.kind === 'photo' || st.sel.kind === 'sticker' || (st.sel.frame && st.sel.frame.photo));
     $('btnBgRemove').style.display = bgIt ? '' : 'none';
@@ -230,6 +284,7 @@
   const copyItem = (it) => ({ ...it, frame: it.frame && { ...it.frame }, sp: it.sp && { ...it.sp }, pen: it.pen && { ...it.pen } });
   const snap = () => ({ ratio: st.ratio, bg: st.bg, cf: st.cf, ck: st.ck, items: st.items.map(copyItem), selIdx: st.items.indexOf(st.sel) });
   function restore(s) {
+    const eIdx = eraseItem ? st.items.indexOf(eraseItem) : -1, eKind = eraseItem && eraseItem.kind;
     st.ratio = s.ratio; st.bg = s.bg; st.cf = s.cf; st.ck = s.ck; H = RATIOS[st.ratio];
     st.items = s.items.map(copyItem);
     st.items.forEach((it) => {
@@ -237,6 +292,11 @@
       if (it.pen) it.img = FX.penRender(it.pen.strokes, it.w, it.h);
     });
     if (penItem) stopPen(true);
+    if (eraseItem) {                                 // 되돌린 기록에서 같은 자리 · 같은 종류 항목으로 이어서 지우기
+      const again = eIdx >= 0 ? st.items[eIdx] : null;
+      eraseLive = null;
+      if (again && again.kind === eKind) eraseItem = again; else { eraseItem = null; hoverPt = null; zoomReset(); }
+    }
     adjustItem = null;
     st.sel = s.selIdx >= 0 ? st.items[s.selIdx] : null;
     fit();
@@ -311,8 +371,19 @@
 
   function toDesign(e) {
     const r = cv.getBoundingClientRect();
-    return { x: (e.clientX - r.left) / view.scale, y: (e.clientY - r.top) / view.scale };
+    return { x: (e.clientX - r.left) / es() + view.px, y: (e.clientY - r.top) / es() + view.py };
   }
+  /** 화면 좌표(캔버스 안 px) */
+  function toScreen(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+  /** 확대 z, 화면 점 sp가 설계 점 dp를 가리키게. 캔버스 밖으로 나가지 않게 */
+  function setZoom(z, sp, dp) {
+    view.z = Math.min(6, Math.max(1, z));
+    const vw = W / view.z, vh = H / view.z;
+    view.px = Math.min(W - vw, Math.max(0, dp.x - sp.x / es()));
+    view.py = Math.min(H - vh, Math.max(0, dp.y - sp.y / es()));
+    if (view.z <= 1.001) { view.z = 1; view.px = 0; view.py = 0; }
+  }
+  function zoomReset() { view.z = 1; view.px = 0; view.py = 0; }
   function inside(it, p) {                          // 회전·반전을 풀어서 상자 안인지
     const dx = p.x - it.x, dy = p.y - it.y, cos = Math.cos(-it.r), sin = Math.sin(-it.r);
     const lx = dx * cos - dy * sin, ly = dx * sin + dy * cos;
@@ -343,13 +414,30 @@
   }
   const minScale = (it) => 24 / Math.max(it.w, it.h);   // 너무 작아져서 못 잡는 일 방지
 
+  const scr = new Map();                            // pointerId → 화면 좌표 (확대 손짓용)
+  let zg = null, hoverPt = null;                    // 확대 손짓 · PC 붓 위치
+  /** 설계 좌표 → 항목 그림 안 좌표 (회전 · 크기 · 반전을 풂) */
+  function toLocal(it, p) {
+    const dx = p.x - it.x, dy = p.y - it.y, cos = Math.cos(-it.r), sin = Math.sin(-it.r);
+    let lx = (dx * cos - dy * sin) / it.s;
+    const ly = (dx * sin + dy * cos) / it.s;
+    if (it.flip) lx = -lx;
+    return [lx + it.w / 2, ly + it.h / 2];
+  }
   cv.addEventListener('pointerdown', (e) => {
     cv.setPointerCapture(e.pointerId);
     const p = toDesign(e);
-    pts.set(e.pointerId, p);
-    if (penItem) {                                  // 펜: 한 손가락으로 그리기 (두 번째 손가락은 무시)
+    pts.set(e.pointerId, p); scr.set(e.pointerId, toScreen(e));
+    if (penItem || eraseItem) {
+      // 펜 · 지우개: 한 손가락 = 그리기, 두 손가락 = 확대 · 이동 (방금 시작한 획은 취소)
       if (pts.size === 1) {
-        penLive = { type: penType, color: penColor, width: PEN_W[penSize] / view.scale, pts: [p.x, p.y], seed: (Math.random() * 1e9) | 0 };
+        if (penItem) penLive = { type: penType, color: penColor, width: PEN_W[penSize] / es(), pts: [p.x, p.y], seed: (Math.random() * 1e9) | 0 };
+        else { const [lx, ly] = toLocal(eraseItem, p); eraseLive = { mode: eraseMode, w: ERASE_W[eraseSize] / es() / eraseItem.s, pts: [lx, ly] }; }
+        draw();
+      } else if (pts.size === 2) {
+        penLive = null; eraseLive = null;
+        const sc = [...scr.values()], d = [...pts.values()];
+        zg = { d0: Math.hypot(sc[1].x - sc[0].x, sc[1].y - sc[0].y), z0: view.z, dm: { x: (d[0].x + d[1].x) / 2, y: (d[0].y + d[1].y) / 2 } };
         draw();
       }
       return;
@@ -399,12 +487,25 @@
   function rerenderFrame(it) { it.img = DF.render(it.frame); it.w = it.img.width; it.h = it.img.height; }
 
   cv.addEventListener('pointermove', (e) => {
+    if (eraseItem && e.pointerType === 'mouse') { hoverPt = toDesign(e); if (!pts.has(e.pointerId)) { draw(); return; } }
     if (!pts.has(e.pointerId)) return;
     const p = toDesign(e);
-    pts.set(e.pointerId, p);
+    pts.set(e.pointerId, p); scr.set(e.pointerId, toScreen(e));
+    if (zg && pts.size >= 2) {
+      const sc = [...scr.values()];
+      const d = Math.hypot(sc[1].x - sc[0].x, sc[1].y - sc[0].y);
+      setZoom(zg.z0 * d / Math.max(1, zg.d0), { x: (sc[0].x + sc[1].x) / 2, y: (sc[0].y + sc[1].y) / 2 }, zg.dm);
+      draw();
+      return;
+    }
     if (penLive) {
       const q = penLive.pts, n = q.length;
-      if (Math.hypot(p.x - q[n - 2], p.y - q[n - 1]) * view.scale >= 2) { q.push(p.x, p.y); draw(); }
+      if (Math.hypot(p.x - q[n - 2], p.y - q[n - 1]) * es() >= 2) { q.push(p.x, p.y); draw(); }
+      return;
+    }
+    if (eraseLive) {
+      const [lx, ly] = toLocal(eraseItem, p), q = eraseLive.pts, n = q.length;
+      if (Math.hypot(lx - q[n - 2], ly - q[n - 1]) * eraseItem.s * es() >= 2) { q.push(lx, ly); draw(); }
       return;
     }
     if (!g) return;
@@ -439,8 +540,11 @@
 
   function end(e) {
     if (!pts.has(e.pointerId)) return;
-    pts.delete(e.pointerId);
+    pts.delete(e.pointerId); scr.delete(e.pointerId);
+    if (zg) { if (pts.size < 2) zg = null; if (pts.size === 0) draw(); return; }
     if (penLive && pts.size === 0) { finishStroke(); return; }
+    if (eraseLive && pts.size === 0) { finishErase(); return; }
+    if (penItem || eraseItem) return;
     if (!g) return;
     if (pts.size === 0) {
       const tapped = !g.moved && g.mode === 'drag' ? g.it : null;
@@ -458,14 +562,22 @@
     }
   }
   cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointerleave', () => { if (hoverPt) { hoverPt = null; draw(); } });
   cv.addEventListener('pointercancel', end);
   // 글자 항목을 두 번 누르면 편집
   cv.addEventListener('dblclick', () => { if (st.sel && st.sel.spec) openTextEditor(st.sel); });
 
   // 마우스 휠 = 확대/축소 (PC)
   cv.addEventListener('wheel', (e) => {
+    if (penItem || eraseItem) {                      // 펜 · 지우개: 휠 = 화면 확대 (마우스 자리 기준)
+      e.preventDefault();
+      const sp = toScreen(e), dp = toDesign(e);
+      setZoom(view.z * (e.deltaY < 0 ? 1.15 : 1 / 1.15), sp, dp);
+      draw();
+      return;
+    }
     const it = st.sel;
-    if (!it || penItem) return;
+    if (!it) return;
     e.preventDefault();
     const before = snap();
     if (adjustItem === it) {
@@ -1143,7 +1255,7 @@
         const img = renderText(done);
         if (item && st.items.includes(item)) {
           const before = snap();
-          Object.assign(item, { img, w: img.width, h: img.height, spec: done });
+          Object.assign(item, { img, w: img.width, h: img.height, spec: done, erase: null });   // 크기가 바뀌어서 지운 자리는 처음으로
           st.sel = item;
           commit(before);
         } else addImage(img, 'text', done);
@@ -1419,7 +1531,7 @@
   /** quiet = 되돌리기 중 (기록 없이 펜만 끔) */
   function stopPen(quiet) {
     const it = penItem;
-    penItem = null; penLive = null;
+    penItem = null; penLive = null; zoomReset();
     if (!quiet && it && !it.pen.strokes.length) st.items.splice(st.items.indexOf(it), 1);
     if (!quiet) draw();
   }
@@ -1450,6 +1562,39 @@
     $('btnPenSize').style.fontSize = [12, 18, 26][penSize] + 'px';
     $('btnPenType').textContent = T.pens[FX.PEN_TYPES.indexOf(penType)];
   }
+
+  // ---------- 지우개 ----------
+  const ERASE_W = [14, 28, 56];                     // 화면에서 보이는 붓 굵기(px)
+  let eraseItem = null, eraseLive = null, eraseMode = 'e', eraseSize = 1;
+  $('btnErase').onclick = () => {
+    if (!st.sel) return;
+    eraseItem = st.sel; eraseMode = 'e'; adjustItem = null; zoomReset();
+    draw();
+  };
+  function finishErase() {
+    const k = eraseLive; eraseLive = null;
+    if (!eraseItem || !k) { draw(); return; }
+    const before = snap();
+    eraseItem.erase = [...(eraseItem.erase || []), k];   // 새 배열 → 되돌리기 기록과 섞이지 않음
+    commit(before);
+  }
+  /** quiet = 되돌리기 중 (기록 없이 끔) */
+  function stopErase(quiet) {
+    const it = eraseItem;
+    eraseItem = null; eraseLive = null; hoverPt = null; zoomReset();
+    if (!quiet && it && st.items.includes(it)) st.sel = it;
+    if (!quiet) draw();
+  }
+  $('btnEraseDone').onclick = () => stopErase(false);
+  $('btnEraseE').onclick = () => { eraseMode = 'e'; draw(); };
+  $('btnEraseR').onclick = () => { eraseMode = 'r'; draw(); };
+  $('btnEraseSize').onclick = () => { eraseSize = (eraseSize + 1) % ERASE_W.length; draw(); };
+  $('btnEraseReset').onclick = () => {
+    const it = eraseItem;
+    if (!it || !(it.erase && it.erase.length)) return;
+    const before = snap(); it.erase = []; commit(before);
+  };
+  document.querySelectorAll('.zoom1').forEach((b) => { b.onclick = () => { zoomReset(); draw(); }; });
 
   // ---------- 배경 지우기 ----------
   let bgBusy = false;
@@ -1542,7 +1687,7 @@
     const typing = /^(TEXTAREA|INPUT)$/.test(document.activeElement && document.activeElement.tagName);
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !typing) { e.preventDefault(); (e.shiftKey ? $('btnRedo') : $('btnUndo')).click(); }
     else if ((e.key === 'Delete' || e.key === 'Backspace') && st.sel && document.activeElement === document.body) $('btnDel').click();
-    else if (e.key === 'Escape') { if (sheetBack.classList.contains('open')) closeSheet(); else if (penItem) stopPen(false); else { st.sel = null; adjustItem = null; draw(); } }
+    else if (e.key === 'Escape') { if (sheetBack.classList.contains('open')) closeSheet(); else if (penItem) stopPen(false); else if (eraseItem) stopErase(false); else { st.sel = null; adjustItem = null; draw(); } }
   });
 
   fit();

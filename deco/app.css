@@ -145,3 +145,7 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
   .hrow.dragging { cursor: grabbing; user-select: none; }
   .hrow.dragging * { pointer-events: none; }
 }
+
+/* 4c 지우개 */
+.penbar .pentype.on { background: var(--pink); }
+.penbar .zoom1 { font-weight: 700; }
