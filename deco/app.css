@@ -149,3 +149,16 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 /* 4c 지우개 */
 .penbar .pentype.on { background: var(--pink); }
 .penbar .zoom1 { font-weight: 700; }
+
+/* 4e 레이어 목록 · 위쪽 줄 */
+.layers { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
+.layer { display: flex; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 12px; background: #f6f6f8; cursor: pointer; }
+.layer.on { box-shadow: inset 0 0 0 2px var(--pink); }
+.layer.off .lthumb, .layer.off .lname { opacity: .35; }
+.layer.drag { background: #ffe3f1; box-shadow: 0 4px 14px rgba(0,0,0,.15); }
+.lhandle { width: 32px; height: 40px; font-size: 22px; color: #888; touch-action: none; cursor: grab; flex: none; }
+.lthumb { width: 44px; height: 44px; border-radius: 8px; flex: none; background: repeating-conic-gradient(#e9e9ee 0 25%, #fff 0 50%) 0 0 / 10px 10px; }
+.lname { flex: 1; min-width: 0; font-size: 14px; color: #222; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lbtn { width: 40px; height: 40px; font-size: 18px; flex: none; border-radius: 10px; }
+.lbtn:hover { background: #ececf0; }
+@media (max-width: 380px) { .topbar .bname { display: none; } }

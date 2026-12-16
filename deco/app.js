@@ -27,6 +27,7 @@
  *  4d단계 (2026-12-16) 앱과 같게: 배경 지우기 = 자동 지우개 판(it.cut, 원본은 그대로) → 복원 붓이 배경 지운 곳도 살림,
  *    처음으로 = 손 지우개 + 배경 지우기 모두 없앰, 배경 되돌리기 = 배경 지우기만. 프레임 안 사진은 예전처럼 사진을 바꿈
  *  - 스티커 테두리 (없음 · 흰색 · 검정 × 두께 3), 펜 14종 모두 (붓펜은 빠르기로 굵기)
+ *  4e단계 (2026-12-16) 레이어 목록 창 (≡ 끌어서 순서 · 👁 숨김 · 🔒 잠금 · 눌러서 고르기), 위쪽 줄 🗂
  *  외부 라이브러리 없음 (캔버스 직접 그림, 배경 지우기만 처음 쓸 때 받음). Firebase는 fb.js(모듈)가 window.decoFB로 제공
  */
 (() => {
@@ -52,7 +53,7 @@
       appleSoon: 'Apple 계정 로그인은 곧 지원돼요.', logout: '로그아웃', loginFail: '로그인하지 못했어요. 다시 시도해 주세요.',
       noBackup: '백업된 캐릭터가 없어요. 앱의 캐릭터 화면에서 백업하면 여기서 불러올 수 있어요.', noApp: '앱이 없나요?',
       appTitle: '앱에서 만드는 내 캐릭터', appMsg: '사진 한 장으로 나만의 AI 캐릭터와 이모티콘을 만드는 건 아바티콘 앱 서비스예요. 앱을 받을까요?',
-      getApp: '앱 받기', close: '닫기', eraser: '지우개', restore: '복원', reset: '처음으로', removeBg: '배경 지우기', undoBg: '배경 되돌리기', bgWorking: '배경 지우는 중…', bgPreparing: '처음 한 번 준비 중이에요 (잠시만요)…', bgFail: '배경을 지우지 못했어요', iosSoon: 'iOS 앱은 준비 중이에요. 곧 만나요!', emoticons: '이모티콘', face: '얼굴', body: '전신',
+      getApp: '앱 받기', close: '닫기', layers: '레이어', kPhoto: '사진', kSticker: '스티커', kFrame: '프레임', kPen: '펜', kSprinkle: '뿌리기', noLayers: '아직 넣은 것이 없어요', eraser: '지우개', restore: '복원', reset: '처음으로', removeBg: '배경 지우기', undoBg: '배경 되돌리기', bgWorking: '배경 지우는 중…', bgPreparing: '처음 한 번 준비 중이에요 (잠시만요)…', bgFail: '배경을 지우지 못했어요', iosSoon: 'iOS 앱은 준비 중이에요. 곧 만나요!', emoticons: '이모티콘', face: '얼굴', body: '전신',
     },
     en: {
       photo: 'Photo', ratio: 'Ratio', bg: 'Background', save: 'Save', undo: 'Undo', redo: 'Redo',
@@ -72,7 +73,7 @@
       appleSoon: 'Sign in with Apple is coming soon.', logout: 'Sign out', loginFail: "Couldn't sign in. Please try again.",
       noBackup: 'No backed-up characters yet. Back them up on the character screen in the app to load them here.', noApp: "Don't have the app?",
       appTitle: 'Make your character in the app', appMsg: 'Creating your own AI character and emoticons from a single photo is an Avaticon app service. Get the app?',
-      getApp: 'Get the app', close: 'Close', eraser: 'Eraser', restore: 'Restore', reset: 'Reset', removeBg: 'Remove BG', undoBg: 'Undo BG', bgWorking: 'Removing background…', bgPreparing: 'Getting ready for the first time (just a moment)…', bgFail: "Couldn't remove the background", iosSoon: 'The iOS app is coming soon!', emoticons: 'Emoticons', face: 'Face', body: 'Full body',
+      getApp: 'Get the app', close: 'Close', layers: 'Layers', kPhoto: 'Photo', kSticker: 'Sticker', kFrame: 'Frame', kPen: 'Pen', kSprinkle: 'Sprinkle', noLayers: 'Nothing added yet', eraser: 'Eraser', restore: 'Restore', reset: 'Reset', removeBg: 'Remove BG', undoBg: 'Undo BG', bgWorking: 'Removing background…', bgPreparing: 'Getting ready for the first time (just a moment)…', bgFail: "Couldn't remove the background", iosSoon: 'The iOS app is coming soon!', emoticons: 'Emoticons', face: 'Face', body: 'Full body',
     },
     ja: {
       photo: '写真', ratio: '比率', bg: '背景', save: '保存', undo: '元に戻す', redo: 'やり直し',
@@ -92,7 +93,7 @@
       appleSoon: 'Appleでのログインはまもなく対応します。', logout: 'ログアウト', loginFail: 'ログインできませんでした。もう一度お試しください。',
       noBackup: 'バックアップされたキャラクターがありません。アプリのキャラクター画面でバックアップすると、ここで読み込めます。', noApp: 'アプリをお持ちでない方',
       appTitle: 'マイキャラはアプリで作成', appMsg: '写真1枚で自分だけのAIキャラクターとスタンプを作るのは、Avaticonアプリのサービスです。アプリを入手しますか？',
-      getApp: 'アプリを入手', close: '閉じる', eraser: '消しゴム', restore: '復元', reset: 'リセット', removeBg: '背景を消す', undoBg: '背景を戻す', bgWorking: '背景を消しています…', bgPreparing: '初回の準備中です（少々お待ちください）…', bgFail: '背景を消せませんでした', iosSoon: 'iOSアプリは準備中です。もうしばらくお待ちください！', emoticons: 'スタンプ', face: '顔', body: '全身',
+      getApp: 'アプリを入手', close: '閉じる', layers: 'レイヤー', kPhoto: '写真', kSticker: 'スタンプ', kFrame: 'フレーム', kPen: 'ペン', kSprinkle: 'ちりばめ', noLayers: 'まだ何も追加されていません', eraser: '消しゴム', restore: '復元', reset: 'リセット', removeBg: '背景を消す', undoBg: '背景を戻す', bgWorking: '背景を消しています…', bgPreparing: '初回の準備中です（少々お待ちください）…', bgFail: '背景を消せませんでした', iosSoon: 'iOSアプリは準備中です。もうしばらくお待ちください！', emoticons: 'スタンプ', face: '顔', body: '全身',
     },
   };
   // 묶음 · 그림체 이름 (앱 deco_pack_* · deco_style_* 와 같음). 없는 묶음은 index.json의 name → id
@@ -220,6 +221,7 @@
     c.fillStyle = st.bg;
     c.fillRect(0, 0, W, H);
     for (const it of st.items) {
+      if (it.hidden) continue;                      // 레이어 목록에서 숨긴 항목은 화면 · 저장 모두 안 그림
       // 저장: 빈 프레임은 점선 · "+" 없이, 스타일(배경색 · 테두리 · 폴라로이드)이 있을 때만
       if (exp && it.frame && !it.frame.photo) {
         if (DF.hasStyle(it.frame)) drawItem(c, { ...it, img: DF.render(it.frame, true) });
@@ -487,18 +489,18 @@
     }
     if (pts.size === 1) {
       const sel = st.sel;
-      if (sel && onHandle(sel, p)) {
+      if (sel && !sel.locked && onHandle(sel, p)) {
         g = { mode: 'handle', it: sel, before: snap(), a0: Math.atan2(p.y - sel.y, p.x - sel.x), d0: Math.hypot(p.x - sel.x, p.y - sel.y), r0: sel.r, s0: sel.s };
-      } else if (sel && inside(sel, p)) {
+      } else if (sel && !sel.locked && inside(sel, p)) {
         g = { mode: 'drag', it: sel, before: snap(), px: p.x, py: p.y, x0: sel.x, y0: sel.y };   // 선택 유지
       } else {
-        const hit = [...st.items].reverse().find((it) => inside(it, p));
+        const hit = [...st.items].reverse().find((it) => !it.hidden && !it.locked && inside(it, p));   // 숨김 · 잠금은 캔버스에서 안 잡힘
         if (st.sel && !hit) lastSelRect = rectNorm(st.sel);
         st.sel = hit || null;
         g = hit ? { mode: 'drag', it: hit, before: snap(), px: p.x, py: p.y, x0: hit.x, y0: hit.y } : null;
         draw();
       }
-    } else if (pts.size === 2 && st.sel) {
+    } else if (pts.size === 2 && st.sel && !st.sel.locked) {
       const [a, b] = [...pts.values()], it = st.sel;
       g = { mode: 'pinch', it, before: g ? g.before : snap(), d0: Math.hypot(b.x - a.x, b.y - a.y), a0: Math.atan2(b.y - a.y, b.x - a.x),
             m0: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, s0: it.s, r0: it.r, x0: it.x, y0: it.y };
@@ -615,7 +617,7 @@
       return;
     }
     const it = st.sel;
-    if (!it) return;
+    if (!it || it.locked) return;
     e.preventDefault();
     const before = snap();
     if (adjustItem === it) {
@@ -1600,6 +1602,70 @@
     $('btnPenSize').style.fontSize = [12, 18, 26][penSize] + 'px';
     $('btnPenType').textContent = T.pens[FX.PEN_TYPES.indexOf(penType)];
   }
+
+  // ---------- 레이어 목록 ----------
+  function layerName(it) {
+    if (it.spec) return (it.spec.text || '').replace(/\s+/g, ' ').slice(0, 24) || T.text;
+    return { photo: T.kPhoto, sticker: T.kSticker, frame: T.kFrame, pen: T.kPen, sprinkle: T.kSprinkle }[it.kind] || T.kSticker;
+  }
+  function layerThumb(it) {
+    const c = document.createElement('canvas'); c.width = c.height = 80;
+    const g2 = c.getContext('2d'), im = maskedImg(it, null), k = 72 / Math.max(im.width, im.height);
+    g2.drawImage(im, (80 - im.width * k) / 2, (80 - im.height * k) / 2, im.width * k, im.height * k);
+    return c;
+  }
+  $('btnLayers').onclick = () => openSheet(T.layers, (row, sh) => {
+    row.remove();
+    const list = el('div', 'layers'); sh.appendChild(list);
+    const build = () => {
+      list.innerHTML = '';
+      if (!st.items.length) { list.appendChild(el('p', 'note', T.noLayers)); return; }
+      [...st.items].reverse().forEach((it) => {          // 맨 위 항목이 목록 맨 위
+        const r = el('div', 'layer' + (it === st.sel ? ' on' : '') + (it.hidden ? ' off' : ''));
+        const handle = el('button', 'lhandle', '≡'); handle.setAttribute('aria-label', 'move');
+        const th = layerThumb(it); th.className = 'lthumb';
+        const name = el('span', 'lname', layerName(it));
+        const eye = el('button', 'lbtn', it.hidden ? '🚫' : '👁'), lock = el('button', 'lbtn', it.locked ? '🔒' : '🔓');
+        eye.onclick = (e) => { e.stopPropagation(); const b0 = snap(); it.hidden = !it.hidden; if (it.hidden && st.sel === it) st.sel = null; commit(b0); build(); };
+        lock.onclick = (e) => { e.stopPropagation(); const b0 = snap(); it.locked = !it.locked; commit(b0); build(); };
+        r.onclick = () => { if (it.hidden) return; st.sel = it; closeSheet(); draw(); };
+        r.append(handle, th, name, eye, lock);
+        r._it = it;
+        dragRow(handle, r);
+        list.appendChild(r);
+      });
+    };
+    // ≡ 를 끌어서 순서 바꾸기: 지나가는 줄과 자리를 바꾸고, 손을 떼면 그 순서로 (되돌리기 한 단계)
+    function dragRow(handle, r) {
+      handle.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        r.classList.add('drag');
+        const id = e.pointerId;
+        // 줄을 옮기면 붙잡기(capture)가 풀리므로 창 전체에서 움직임을 받음
+        const move = (ev) => {
+          if (ev.pointerId !== id) return;
+          ev.preventDefault();
+          const y = ev.clientY;
+          const rows = [...list.children];
+          const i = rows.indexOf(r);
+          const prev = rows[i - 1], next = rows[i + 1];
+          if (prev && y < prev.getBoundingClientRect().top + prev.offsetHeight / 2) list.insertBefore(r, prev);
+          else if (next && y > next.getBoundingClientRect().top + next.offsetHeight / 2) list.insertBefore(next, r);
+        };
+        const up = (ev) => {
+          if (ev.pointerId !== id) return;
+          window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+          r.classList.remove('drag');
+          const order = [...list.children].map((x) => x._it).reverse();
+          if (order.some((x, i) => x !== st.items[i])) { const b0 = snap(); st.items = order; commit(b0); }
+          build();
+        };
+        window.addEventListener('pointermove', move, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+      });
+      handle.onclick = (e) => e.stopPropagation();
+    }
+    build();
+  }, true);
 
   // ---------- 스티커 테두리 ----------
   $('btnOutline').onclick = () => {
