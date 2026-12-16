@@ -1,4 +1,4 @@
-/* 아바티콘 무료 사꾸 편집기 — 1단계 뼈대 + 2단계 재료(스티커 · 특수문자 · 글자) + 3a 프레임 · 콜라주 + 3b 뿌리기 · 필터 · 펜 */
+/* 아바티콘 무료 사꾸 편집기 — 1단계 뼈대 + 2단계 재료(스티커 · 특수문자 · 글자) + 3a 프레임 · 콜라주 + 3b 뿌리기 · 필터 · 펜 + 4a 내 캐릭터 */
 :root {
   --pink: #ff4fa3;
   --bar: rgba(0, 0, 0, .55);
@@ -118,3 +118,17 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .pencell.on { box-shadow: inset 0 0 0 2px var(--pink); }
 .pencell canvas { width: 100%; height: 40px; background: #f3f3f3; border-radius: 6px; object-fit: contain; }
 .pencell canvas.dark { background: #333; }
+
+/* 4a 내 캐릭터 · 앱 받기 */
+.mybox { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px 8px; text-align: center; color: #333; font-size: 15px; line-height: 1.5; }
+.mybox p { margin: 0; }
+.mybox .small, .linkbtn.small { font-size: 12px; color: var(--muted); }
+.loginbtn { min-width: 220px; height: 46px; padding: 0 20px; border-radius: 23px; background: #fff; color: #222; font-size: 15px; font-weight: 600; box-shadow: inset 0 0 0 1px #ccc; }
+.loginbtn.pink { background: var(--pink); color: #fff; box-shadow: none; }
+.loginbtn:disabled { opacity: .5; }
+.linkbtn { background: none; color: #7e57c2; font-size: 14px; text-decoration: underline; padding: 6px; grid-column: 1 / -1; justify-self: center; }
+.mychip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; }
+.mychip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #eee; }
+.cell.bad { opacity: .3; }
+.dlgmsg { font-size: 15px; line-height: 1.6; color: #333; margin: 4px 0 8px; }
+.okbtn.gray { background: #eee; color: #333; margin-top: 8px; }

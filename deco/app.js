@@ -17,6 +17,9 @@
  *  - 뿌리기 세트 6 + 고른 스티커(최대 6) · 색 6 · 빛 번짐 · 영역 · 양 · 크기 · 🎲
  *  - 필터 8종 + 강도: 고른 항목(사진 · 스티커 · 프레임 안 사진) 또는 캔버스 전체
  *  - 펜 4종 (펜 · 형광펜 · 네온 · 글리터) · 색 13 · 굵기 3. 펜을 켤 때마다 새 펜 레이어 1장
+ *  4a단계 (2026-12-16) 내 캐릭터 불러오기 · 앱 받기 안내
+ *  - 스티커 창 맨 앞 "내 캐릭터": 앱과 같은 Google 계정으로 로그인 → 앱이 백업한 이모티콘 · 얼굴 · 전신(의상)
+ *  - 불러올 게 없으면 "앱에서 만드는 서비스예요. 앱을 받을까요?" → 기기에 맞는 스토어
  *  외부 라이브러리 없음 (캔버스 직접 그림). Firebase는 fb.js(모듈)가 window.decoFB로 제공
  */
 (() => {
@@ -38,6 +41,11 @@
       sprinkle: '뿌리기', set: '세트', glow: '글로우', area: '영역', amount: '양', size: '크기', shuffle: '🎲 랜덤 배치',
       filter: '필터', strength: '강도', filters: ['원본', '소프트 글로우', '흑백', '따뜻하게', '차갑게', '빈티지', '밝게', '핑크', '페이드'],
       pen: '펜', pens: ['펜', '형광펜', '네온', '글리터'],
+      my: '내 캐릭터', myLogin: '앱에서 만든 캐릭터와 이모티콘을 불러오려면 앱과 같은 계정으로 로그인하세요.', google: 'Google로 로그인',
+      appleSoon: 'Apple 계정 로그인은 곧 지원돼요.', logout: '로그아웃', loginFail: '로그인하지 못했어요. 다시 시도해 주세요.',
+      noBackup: '백업된 캐릭터가 없어요. 앱의 캐릭터 화면에서 백업하면 여기서 불러올 수 있어요.', noApp: '앱이 없나요?',
+      appTitle: '앱에서 만드는 내 캐릭터', appMsg: '사진 한 장으로 나만의 AI 캐릭터와 이모티콘을 만드는 건 아바티콘 앱 서비스예요. 앱을 받을까요?',
+      getApp: '앱 받기', close: '닫기', emoticons: '이모티콘', face: '얼굴', body: '전신',
     },
     en: {
       photo: 'Photo', ratio: 'Ratio', bg: 'Background', save: 'Save', undo: 'Undo', redo: 'Redo',
@@ -53,6 +61,11 @@
       sprinkle: 'Sprinkle', set: 'Set', glow: 'Glow', area: 'Area', amount: 'Amount', size: 'Size', shuffle: '🎲 Shuffle',
       filter: 'Filter', strength: 'Strength', filters: ['Original', 'Soft glow', 'B&W', 'Warm', 'Cool', 'Vintage', 'Bright', 'Pink', 'Faded'],
       pen: 'Pen', pens: ['Pen', 'Highlighter', 'Neon', 'Glitter'],
+      my: 'My characters', myLogin: 'Sign in with the same account you use in the app to load your characters and emoticons.', google: 'Sign in with Google',
+      appleSoon: 'Sign in with Apple is coming soon.', logout: 'Sign out', loginFail: "Couldn't sign in. Please try again.",
+      noBackup: 'No backed-up characters yet. Back them up on the character screen in the app to load them here.', noApp: "Don't have the app?",
+      appTitle: 'Make your character in the app', appMsg: 'Creating your own AI character and emoticons from a single photo is an Avaticon app service. Get the app?',
+      getApp: 'Get the app', close: 'Close', emoticons: 'Emoticons', face: 'Face', body: 'Full body',
     },
     ja: {
       photo: '写真', ratio: '比率', bg: '背景', save: '保存', undo: '元に戻す', redo: 'やり直し',
@@ -68,6 +81,11 @@
       sprinkle: 'ちりばめ', set: 'セット', glow: 'グロー', area: '範囲', amount: '量', size: 'サイズ', shuffle: '🎲 シャッフル',
       filter: 'フィルター', strength: '強さ', filters: ['オリジナル', 'ソフトグロー', 'モノクロ', 'ウォーム', 'クール', 'ヴィンテージ', 'ブライト', 'ピンク', 'フェード'],
       pen: 'ペン', pens: ['ペン', '蛍光ペン', 'ネオン', 'グリッター'],
+      my: 'マイキャラ', myLogin: 'アプリで作ったキャラクターとスタンプを読み込むには、アプリと同じアカウントでログインしてください。', google: 'Googleでログイン',
+      appleSoon: 'Appleでのログインはまもなく対応します。', logout: 'ログアウト', loginFail: 'ログインできませんでした。もう一度お試しください。',
+      noBackup: 'バックアップされたキャラクターがありません。アプリのキャラクター画面でバックアップすると、ここで読み込めます。', noApp: 'アプリをお持ちでない方',
+      appTitle: 'マイキャラはアプリで作成', appMsg: '写真1枚で自分だけのAIキャラクターとスタンプを作るのは、Avaticonアプリのサービスです。アプリを入手しますか？',
+      getApp: 'アプリを入手', close: '閉じる', emoticons: 'スタンプ', face: '顔', body: '全身',
     },
   };
   // 묶음 · 그림체 이름 (앱 deco_pack_* · deco_style_* 와 같음). 없는 묶음은 index.json의 name → id
@@ -570,14 +588,23 @@
     const styleRow = el('div', 'hrow'); sh.appendChild(styleRow);
     const grid = el('div', 'grid'); sh.appendChild(grid);
     grid.appendChild(el('p', 'note', T.loading));
-    loadIndex().then((ix) => {
+    // 무료 스티커 목록을 못 받아도 "내 캐릭터" 탭은 보이게
+    loadIndex().catch(() => null).then((ix) => {
       const RECENT = '__recent';
-      const recent = store.get(RECENT_STK, []).map((id) => ix.byId.get(id)).filter(Boolean);
-      const packIds = ix.packs.map((p) => p.id).filter((id) => ix.items.some((e) => e.pack === id));
-      const tabs = (recent.length ? [RECENT] : []).concat(packIds);
-      if (!tabs.includes(pickPack)) pickPack = recent.length ? RECENT : packIds[0];
+      const recent = ix ? store.get(RECENT_STK, []).map((id) => ix.byId.get(id)).filter(Boolean) : [];
+      const packIds = ix ? ix.packs.map((p) => p.id).filter((id) => ix.items.some((e) => e.pack === id)) : [];
+      const tabs = [MY].concat(recent.length ? [RECENT] : [], packIds);
+      if (!tabs.includes(pickPack) || (pickPack === MY && !ix)) pickPack = recent.length ? RECENT : packIds[0] || MY;
       const show = () => {
         row.querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c.dataset.k === pickPack));
+        if (pickPack === MY) { showMy(styleRow, grid, onPick); return; }
+        if (!ix) {
+          styleRow.innerHTML = ''; grid.innerHTML = '';
+          grid.appendChild(el('p', 'note', T.stickerFail));
+          const b = el('button', 'chip', T.retry); b.onclick = () => openStickerPicker(onPick);
+          grid.appendChild(b);
+          return;
+        }
         const inPack = pickPack === RECENT ? recent : ix.items.filter((e) => e.pack === pickPack);
         const styles = pickPack === RECENT ? [] : ix.styles.filter((s) => inPack.some((e) => e.style === s));
         if (pickStyle && !styles.includes(pickStyle)) pickStyle = null;
@@ -600,20 +627,128 @@
         grid.scrollTop = 0;
       };
       tabs.forEach((k) => {
-        const label = k === RECENT ? '🕘 ' + T.recent : packLabel(ix.packs.find((p) => p.id === k));
+        const label = k === MY ? '👤 ' + T.my : k === RECENT ? '🕘 ' + T.recent : packLabel(ix.packs.find((p) => p.id === k));
         const c = el('button', 'chip', label); c.dataset.k = k;
         c.onclick = () => { pickPack = k; show(); };
         row.appendChild(c);
       });
       show();
       const on = row.querySelector('.chip.on'); on && on.scrollIntoView({ inline: 'center', block: 'nearest' });
-    }).catch(() => {
-      grid.innerHTML = '';
-      grid.appendChild(el('p', 'note', T.stickerFail));
-      const b = el('button', 'chip', T.retry); b.onclick = () => openStickerPicker(onPick);
-      grid.appendChild(b);
     });
   }, true); }
+
+  // ---------- 내 캐릭터 (앱 백업 불러오기) ----------
+  const MY = '__my';
+  let myChars = null, myPick = null;                // 불러온 캐릭터 목록 · 고른 캐릭터 id
+  const myEmo = new Map();                          // 캐릭터 id → 이모티콘 경로 목록
+  /** 스티커 창의 "내 캐릭터" 탭: 로그인 안내 → 캐릭터 칩 + 그림 목록 */
+  function showMy(topRow, grid, onPick) {
+    topRow.innerHTML = ''; grid.innerHTML = '';
+    grid.appendChild(el('p', 'note', T.loading));
+    const stillHere = () => pickPack === MY && grid.isConnected;
+    withFB(15000).then(async (fb) => {
+      await fb.ensureUser();
+      if (!stillHere()) return;
+      const acc = fb.account();
+      if (!acc) { loginPanel(grid, fb, () => showMy(topRow, grid, onPick)); return; }
+      if (!myChars) myChars = await fb.myCharacters();
+      if (!stillHere()) return;
+      grid.innerHTML = '';
+      if (!myChars.length) {
+        // 계정은 있지만 백업된 캐릭터가 없음 → 백업 안내 + 앱 받기
+        const box = el('div', 'mybox');
+        box.append(el('p', null, T.noBackup), appButton(), logoutLink(fb, acc, topRow, grid, onPick));
+        grid.appendChild(box);
+        return;
+      }
+      if (!myChars.some((c) => c.id === myPick)) myPick = myChars[0].id;
+      myChars.forEach((c) => {
+        const b = el('button', 'chip sm mychip' + (c.id === myPick ? ' on' : ''));
+        const im = el('img'); im.alt = ''; fb.imageUrl(c.face).then((u) => { im.src = u; }, () => {});
+        b.append(im, el('span', null, c.name || '…'));
+        b.onclick = () => { myPick = c.id; showMy(topRow, grid, onPick); };
+        topRow.appendChild(b);
+      });
+      const ch = myChars.find((c) => c.id === myPick);
+      if (!myEmo.has(ch.id)) myEmo.set(ch.id, await fb.myEmoticons(ch.id).catch(() => []));
+      if (!stillHere() || myPick !== ch.id) return;
+      // 앱 스티커 창과 같은 순서: 이모티콘(최근 것 먼저) → 얼굴 → 전신 · 의상
+      const paths = [...myEmo.get(ch.id), ch.face, ...ch.bodies].filter((p, i, a) => p && a.indexOf(p) === i);
+      lazyGrid(grid, paths, fb, onPick);
+      grid.appendChild(logoutLink(fb, acc, topRow, grid, onPick));
+    }).catch(() => {
+      if (!stillHere()) return;
+      grid.innerHTML = '';
+      grid.appendChild(el('p', 'note', T.stickerFail));
+      const b = el('button', 'chip', T.retry); b.onclick = () => { myChars = null; showMy(topRow, grid, onPick); };
+      grid.appendChild(b);
+    });
+  }
+  function loginPanel(grid, fb, after) {
+    grid.innerHTML = '';
+    const box = el('div', 'mybox');
+    const g = el('button', 'loginbtn', T.google);
+    g.onclick = async () => {
+      g.disabled = true;
+      try { await fb.googleLogin(); myChars = null; myEmo.clear(); after(); }
+      catch (e) { g.disabled = false; if (!e || !/popup-closed|cancelled-popup/.test(e.code || '')) toast(T.loginFail); }
+    };
+    const noApp = el('button', 'linkbtn', T.noApp + ' ' + T.getApp);
+    noApp.onclick = openAppDialog;
+    box.append(el('p', null, T.myLogin), g, el('p', 'small', T.appleSoon), noApp);
+    grid.appendChild(box);
+  }
+  function logoutLink(fb, acc, topRow, grid, onPick) {
+    const b = el('button', 'linkbtn small', `${T.logout} (${acc.email || acc.name})`);
+    b.onclick = async () => { await fb.logout().catch(() => {}); myChars = null; myEmo.clear(); myPick = null; showMy(topRow, grid, onPick); };
+    return b;
+  }
+  /** 보이는 칸만 그림을 받음 (이모티콘이 수백 개여도 가볍게) */
+  function lazyGrid(grid, paths, fb, onPick) {
+    const io = 'IntersectionObserver' in window ? new IntersectionObserver((ents) => ents.forEach((en) => {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target); load(en.target);
+    }), { root: grid, rootMargin: '200px' }) : null;
+    const load = (cell) => fb.imageUrl(cell.dataset.p).then((u) => { cell.firstChild.src = u; }, () => { cell.classList.add('bad'); });
+    paths.forEach((p) => {
+      const b = el('button', 'cell'); b.dataset.p = p;
+      const im = el('img'); im.alt = ''; b.appendChild(im);
+      b.onclick = async () => {
+        try {
+          const u = await fb.imageUrl(p);
+          const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
+          closeSheet();
+          if (onPick) onPick(img); else addImage(img, 'sticker');
+        } catch (e) { toast(T.loadFail); }
+      };
+      grid.appendChild(b);
+      io ? io.observe(b) : load(b);
+    });
+  }
+
+  // ---------- 앱 받기 안내 ----------
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const IOS_APP_LIVE = false;                       // App Store 승인 후 true (그전에는 홍보 페이지로)
+  function storeUrl() {
+    if (isAndroid) return `https://play.google.com/store/apps/details?id=com.mwkang43.meemoticon&referrer=${encodeURIComponent(`utm_source=web_deco&utm_medium=${LANG}`)}`;
+    if (isIOS && IOS_APP_LIVE) return 'https://apps.apple.com/app/id6831141180?ct=web_deco';
+    return '../../';                                // PC · 아이폰(출시 전): 홍보 페이지
+  }
+  function appButton() {
+    const b = el('button', 'loginbtn pink', T.getApp);
+    b.onclick = () => { window.open(storeUrl(), '_blank', 'noopener'); };
+    return b;
+  }
+  /** "앱에서 만드는 서비스예요. 앱을 받을까요?" */
+  function openAppDialog() {
+    openSheet(T.appTitle, (row, sh) => {
+      row.remove();
+      sh.appendChild(el('p', 'dlgmsg', T.appMsg));
+      const later = el('button', 'okbtn gray', T.close); later.onclick = closeSheet;
+      const go = appButton(); go.className = 'okbtn'; go.addEventListener('click', closeSheet);
+      sh.append(go, later);
+    });
+  }
 
   // ---------- 특수문자 ----------
   const SYMBOLS_DEFAULT = {"version":2,"cats":[{"id":"heart","icon":"♡","items":["♡","♥︎","❤︎","❥","ღ","ෆ","ʚ♡ɞ","꒰♡꒱","-ˋˏ♡ˎˊ-","♡゙","˚₊‧♡","♡‧₊˚","₊˚⊹♡","♡⸝⸝","ε♡з","⋆♡⋆","₍♡₎","⸜♡⸝","♡♥︎♡","♡＊*･"]},{"id":"star","icon":"☆","items":["☆","★","✦","✧","✩","✪","✫","✬","✮","✯","⋆","✶","✷","✺","⊹","˚₊‧✧","⋆｡°✩","✧˖°","☆⋆｡°‧★","✦ ✧ ✦"]},{"id":"nature","icon":"✿","items":["✿","❀","✾","❁","❃","☘︎","⚘","❦","☀︎","☼","☁︎","☂︎","❄︎","☃︎","☾","☽","ϟ","♪","♫","♬"]},{"id":"joy","icon":"(*´▽`*)","items":["(*´▽`*)","(≧▽≦)","(•ᴗ•)","٩(ˊᗜˋ*)و","(๑˃ᴗ˂)ﻭ","ヽ(*⌒▽⌒*)ﾉ","(ノ´ヮ`)ノ*: ･ﾟ","(｡•̀ᴗ-)✧","(≧◡≦)","＼(^o^)／","(✿◠‿◠)","(*^▽^*)"]},{"id":"love","icon":"(˘ ³˘)♡","items":["(˘ ³˘)♡","(˶ᵔᵕᵔ˶)♡","(づ｡◕‿‿◕｡)づ","(｡♥︎‿♥︎｡)","(♡˙︶˙♡)","(*˘︶˘*).｡*♡","(っ˘з(˘⌣˘ ) ♡","(´｡• ᵕ •｡`) ♡","( ˶ˆ꒳ˆ˵ )","(〃▽〃)","♡(>ᴗ•)","(ɔˆ ³(ˆ⌣ˆc)"]},{"id":"sad","icon":"(╥﹏╥)","items":["(╥﹏╥)","(´;ω;`)","(｡•́︿•̀｡)","(T_T)","(ಥ﹏ಥ)","(｡ŏ﹏ŏ)","(￣o￣) zzZ","(－_－) zzZ","(´-ω-`)","(ᴗ˳ᴗ) zZ"]},{"id":"oops","icon":"(°ロ°)!","items":["(°ロ°)!","(⊙_⊙;)","Σ(°△°|||)","(・_・;)","¯\\_(ツ)_/¯","(￣▽￣;)","(¬_¬)","(╬ Ò﹏Ó)","(｀へ´)","(ᗒᗣᗕ)՞"]},{"id":"animal","icon":"ʕ•ᴥ•ʔ","items":["ʕ•ᴥ•ʔ","ʕっ•ᴥ•ʔっ","(=^･ω･^=)","₍ᐢ. .ᐢ₎","૮ ˶ᵔᵕᵔ˶ ა","(ᵔᴥᵔ)","U・ᴥ・U","ฅ^•ﻌ•^ฅ","/ᐠ｡ꞈ｡ᐟ\\","(•ㅅ•)","₍ᐢ•ﻌ•ᐢ₎","૮₍ ˶•⤙•˶ ₎ა"]},{"id":"cheer","icon":"(ง •̀_•́)ง","items":["(ง •̀_•́)ง","( ´ ▽ ` )ノ","٩(๑•̀ω•́๑)۶","✧(˶ᵔᵕᵔ˶)✧","(*・ω・)ﾉ","ヾ(＾∇＾)","(๑•̀ㅂ•́)و✧","(*ˊᗜˋ)ﾉ"]},{"id":"deco","icon":"˚₊‧","items":["⋆｡˚","˚₊‧꒰ა ♡ ໒꒱ ‧₊˚","✧˖°.","⊹˚.","₊˚⊹","⋆⁺₊⋆ ☾⋆⁺₊⋆","⋆｡‧˚ʚ♡ɞ˚‧｡⋆","✩°｡⋆⸜ ✮ ⸝⋆｡°✩","‧₊˚✩彡","⋆.˚✮✮˚.⋆","꒰ঌ ໒꒱","⁺‧₊˚ ♡ ˚₊‧⁺","˗ˏˋ ★ ˎˊ˗","✶⋆.˚","୨୧"]},{"id":"line","icon":"─","items":["─── ⋆⋅☆⋅⋆ ───","✦ ──────── ✦","⊱ ──── ♡ ──── ⊰","•────────•","═══ ✧ ═══","┈┈┈┈┈┈┈┈","︶꒷꒦︶꒷꒦︶","▪︎▫︎▪︎▫︎▪︎▫︎","⋆ ˚｡⋆୨୧˚ ˚୨୧⋆｡˚ ⋆","・・・・・・・"]}]};          // Storage 파일과 같은 내용 (못 받을 때)
