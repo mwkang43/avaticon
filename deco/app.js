@@ -45,7 +45,7 @@
       appleSoon: 'Apple 계정 로그인은 곧 지원돼요.', logout: '로그아웃', loginFail: '로그인하지 못했어요. 다시 시도해 주세요.',
       noBackup: '백업된 캐릭터가 없어요. 앱의 캐릭터 화면에서 백업하면 여기서 불러올 수 있어요.', noApp: '앱이 없나요?',
       appTitle: '앱에서 만드는 내 캐릭터', appMsg: '사진 한 장으로 나만의 AI 캐릭터와 이모티콘을 만드는 건 아바티콘 앱 서비스예요. 앱을 받을까요?',
-      getApp: '앱 받기', close: '닫기', emoticons: '이모티콘', face: '얼굴', body: '전신',
+      getApp: '앱 받기', close: '닫기', iosSoon: 'iOS 앱은 준비 중이에요. 곧 만나요!', emoticons: '이모티콘', face: '얼굴', body: '전신',
     },
     en: {
       photo: 'Photo', ratio: 'Ratio', bg: 'Background', save: 'Save', undo: 'Undo', redo: 'Redo',
@@ -65,7 +65,7 @@
       appleSoon: 'Sign in with Apple is coming soon.', logout: 'Sign out', loginFail: "Couldn't sign in. Please try again.",
       noBackup: 'No backed-up characters yet. Back them up on the character screen in the app to load them here.', noApp: "Don't have the app?",
       appTitle: 'Make your character in the app', appMsg: 'Creating your own AI character and emoticons from a single photo is an Avaticon app service. Get the app?',
-      getApp: 'Get the app', close: 'Close', emoticons: 'Emoticons', face: 'Face', body: 'Full body',
+      getApp: 'Get the app', close: 'Close', iosSoon: 'The iOS app is coming soon!', emoticons: 'Emoticons', face: 'Face', body: 'Full body',
     },
     ja: {
       photo: '写真', ratio: '比率', bg: '背景', save: '保存', undo: '元に戻す', redo: 'やり直し',
@@ -85,7 +85,7 @@
       appleSoon: 'Appleでのログインはまもなく対応します。', logout: 'ログアウト', loginFail: 'ログインできませんでした。もう一度お試しください。',
       noBackup: 'バックアップされたキャラクターがありません。アプリのキャラクター画面でバックアップすると、ここで読み込めます。', noApp: 'アプリをお持ちでない方',
       appTitle: 'マイキャラはアプリで作成', appMsg: '写真1枚で自分だけのAIキャラクターとスタンプを作るのは、Avaticonアプリのサービスです。アプリを入手しますか？',
-      getApp: 'アプリを入手', close: '閉じる', emoticons: 'スタンプ', face: '顔', body: '全身',
+      getApp: 'アプリを入手', close: '閉じる', iosSoon: 'iOSアプリは準備中です。もうしばらくお待ちください！', emoticons: 'スタンプ', face: '顔', body: '全身',
     },
   };
   // 묶음 · 그림체 이름 (앱 deco_pack_* · deco_style_* 와 같음). 없는 묶음은 index.json의 name → id
@@ -502,7 +502,55 @@
     if (title) sheet.appendChild(el('h3', null, title));
     const row = el('div', 'chips'); sheet.appendChild(row);
     build(row, sheet);
+    enhanceRows(sheet);
     sheetBack.classList.add('open');
+  }
+  /**
+   * 옆으로 넘기는 줄(.hrow): 폰은 손가락으로 넘기고, PC는 ‹ › 화살표 · 마우스로 끌기 · 휠로 넘김.
+   * 줄 안의 칩이 나중에 바뀌어도(스티커 묶음 · 캐릭터) 화살표가 따라 보이고 숨음
+   */
+  function enhanceRows(root) {
+    root.querySelectorAll('.hrow').forEach((r) => {
+      if (r.parentElement && r.parentElement.classList.contains('hwrap')) return;
+      const w = el('div', 'hwrap'), L = el('button', 'harr l', '‹'), Rt = el('button', 'harr r', '›');
+      L.setAttribute('aria-label', 'previous'); Rt.setAttribute('aria-label', 'next');
+      r.replaceWith(w); w.append(r, L, Rt);
+      const upd = () => {
+        w.classList.toggle('canL', r.scrollLeft > 2);
+        w.classList.toggle('canR', r.scrollLeft + r.clientWidth < r.scrollWidth - 2);
+      };
+      const page = (d) => r.scrollBy({ left: d * Math.max(120, r.clientWidth * 0.8), behavior: 'smooth' });
+      L.onclick = () => page(-1); Rt.onclick = () => page(1);
+      r.addEventListener('scroll', upd, { passive: true });
+      if (window.ResizeObserver) new ResizeObserver(upd).observe(r);
+      new MutationObserver(() => requestAnimationFrame(upd)).observe(r, { childList: true });
+      requestAnimationFrame(upd);
+      // 휠: 더 넘길 수 있을 때만 옆으로 (끝이면 창 전체가 위아래로 넘어가게)
+      r.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+        const max = r.scrollWidth - r.clientWidth;
+        if (max <= 0 || (e.deltaY < 0 && r.scrollLeft <= 0) || (e.deltaY > 0 && r.scrollLeft >= max - 1)) return;
+        e.preventDefault(); r.scrollLeft += e.deltaY;
+      }, { passive: false });
+      // 마우스로 끌기 (5px 넘게 움직이면 끌기, 그때 칩은 눌리지 않음)
+      let d0 = null;
+      r.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse' && e.button === 0) d0 = { x: e.clientX, s: r.scrollLeft, drag: false, id: e.pointerId }; });
+      r.addEventListener('pointermove', (e) => {
+        if (!d0 || e.pointerId !== d0.id) return;
+        const dx = e.clientX - d0.x;
+        if (!d0.drag && Math.abs(dx) > 5) { d0.drag = true; r.setPointerCapture(e.pointerId); r.classList.add('dragging'); }
+        if (d0.drag) r.scrollLeft = d0.s - dx;
+      });
+      const stop = () => {
+        if (d0 && d0.drag) {
+          r.classList.remove('dragging');
+          const eat = (ev) => { ev.stopPropagation(); ev.preventDefault(); };
+          r.addEventListener('click', eat, { capture: true, once: true });
+          setTimeout(() => { r.removeEventListener('click', eat, { capture: true }); d0 = null; }, 50);
+        } else d0 = null;
+      };
+      r.addEventListener('pointerup', stop); r.addEventListener('pointercancel', stop);
+    });
   }
   const closeSheet = () => {
     sheetBack.classList.remove('open');
@@ -657,7 +705,7 @@
       if (!myChars.length) {
         // 계정은 있지만 백업된 캐릭터가 없음 → 백업 안내 + 앱 받기
         const box = el('div', 'mybox');
-        box.append(el('p', null, T.noBackup), appButton(), logoutLink(fb, acc, topRow, grid, onPick));
+        box.append(el('p', null, T.noBackup), storeButtons(), logoutLink(fb, acc, topRow, grid, onPick));
         grid.appendChild(box);
         return;
       }
@@ -693,9 +741,7 @@
       try { await fb.googleLogin(); myChars = null; myEmo.clear(); after(); }
       catch (e) { g.disabled = false; if (!e || !/popup-closed|cancelled-popup/.test(e.code || '')) toast(T.loginFail); }
     };
-    const noApp = el('button', 'linkbtn', T.noApp + ' ' + T.getApp);
-    noApp.onclick = openAppDialog;
-    box.append(el('p', null, T.myLogin), g, el('p', 'small', T.appleSoon), noApp);
+    box.append(el('p', null, T.myLogin), g, el('p', 'small', T.appleSoon), el('p', 'small', T.noApp), storeButtons());
     grid.appendChild(box);
   }
   function logoutLink(fb, acc, topRow, grid, onPick) {
@@ -726,28 +772,18 @@
     });
   }
 
-  // ---------- 앱 받기 안내 ----------
-  const isAndroid = /Android/i.test(navigator.userAgent);
-  const IOS_APP_LIVE = false;                       // App Store 승인 후 true (그전에는 홍보 페이지로)
-  function storeUrl() {
-    if (isAndroid) return `https://play.google.com/store/apps/details?id=com.mwkang43.meemoticon&referrer=${encodeURIComponent(`utm_source=web_deco&utm_medium=${LANG}`)}`;
-    if (isIOS && IOS_APP_LIVE) return 'https://apps.apple.com/app/id6831141180?ct=web_deco';
-    return '../../';                                // PC · 아이폰(출시 전): 홍보 페이지
-  }
-  function appButton() {
-    const b = el('button', 'loginbtn pink', T.getApp);
-    b.onclick = () => { window.open(storeUrl(), '_blank', 'noopener'); };
-    return b;
-  }
-  /** "앱에서 만드는 서비스예요. 앱을 받을까요?" */
-  function openAppDialog() {
-    openSheet(T.appTitle, (row, sh) => {
-      row.remove();
-      sh.appendChild(el('p', 'dlgmsg', T.appMsg));
-      const later = el('button', 'okbtn gray', T.close); later.onclick = closeSheet;
-      const go = appButton(); go.className = 'okbtn'; go.addEventListener('click', closeSheet);
-      sh.append(go, later);
-    });
+  // ---------- 앱 받기 (스토어 바로 가기) ----------
+  const PLAY_URL = `https://play.google.com/store/apps/details?id=com.mwkang43.meemoticon&referrer=${encodeURIComponent(`utm_source=web_deco&utm_medium=${LANG}`)}`;
+  const IOS_APP_URL = '';                           // App Store 승인 후 주소를 넣으면 바로 이동 (그전에는 "준비 중")
+  /** Google Play · App Store 버튼 두 개 (누르면 바로 이동) */
+  function storeButtons() {
+    const box = el('div', 'stores');
+    const play = el('button', 'storebtn', '▶ Google Play');
+    play.onclick = () => window.open(PLAY_URL, '_blank', 'noopener');
+    const ios = el('button', 'storebtn', 'App Store');
+    ios.onclick = () => { if (IOS_APP_URL) window.open(IOS_APP_URL, '_blank', 'noopener'); else toast(T.iosSoon); };
+    box.append(play, ios);
+    return box;
   }
 
   // ---------- 특수문자 ----------

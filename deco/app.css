@@ -130,5 +130,18 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .mychip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; }
 .mychip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #eee; }
 .cell.bad { opacity: .3; }
-.dlgmsg { font-size: 15px; line-height: 1.6; color: #333; margin: 4px 0 8px; }
-.okbtn.gray { background: #eee; color: #333; margin-top: 8px; }
+.stores { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.storebtn { min-width: 140px; height: 44px; padding: 0 16px; border-radius: 22px; background: #111; color: #fff; font-size: 14px; font-weight: 600; }
+
+/* 옆으로 넘기는 줄: PC는 ‹ › 화살표 + 끌기 (폰은 손가락으로 넘김) */
+.hwrap { position: relative; flex: none; min-width: 0; }
+.harr { position: absolute; top: 2px; bottom: 8px; width: 36px; display: none; align-items: center; justify-content: center; font-size: 24px; color: #333; z-index: 1; }
+.harr.l { left: 0; background: linear-gradient(90deg, #fff 55%, rgba(255,255,255,0)); justify-content: flex-start; padding-left: 4px; }
+.harr.r { right: 0; background: linear-gradient(270deg, #fff 55%, rgba(255,255,255,0)); justify-content: flex-end; padding-right: 4px; }
+@media (hover: hover) and (pointer: fine) {
+  .hwrap.canL .harr.l, .hwrap.canR .harr.r { display: flex; }
+  .harr:hover { color: var(--pink); }
+  .hrow { cursor: grab; }
+  .hrow.dragging { cursor: grabbing; user-select: none; }
+  .hrow.dragging * { pointer-events: none; }
+}
