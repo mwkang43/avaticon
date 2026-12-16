@@ -21,7 +21,7 @@
  *  - 스티커 창 맨 앞 "내 캐릭터": 앱과 같은 Google 계정으로 로그인 → 앱이 백업한 이모티콘 · 얼굴 · 전신(의상)
  *  - 불러올 게 없으면 "앱에서 만드는 서비스예요. 앱을 받을까요?" → 기기에 맞는 스토어
  *  4b단계 (2026-12-16) 배경 지우기 (브라우저 안, bg.js): 사람 사진은 MediaPipe, 그 밖은 U²-Netp
- *  - 사진 · 스티커 · 프레임 안 그림에 "배경 지우기" ↔ "배경 되돌리기", 내 캐릭터 전신 · 의상은 넣을 때 자동
+ *  - 사진 · 스티커 · 프레임 안 그림에 "배경 지우기" ↔ "배경 되돌리기", 내 캐릭터 얼굴 · 전신 · 의상은 넣을 때 자동
  *  외부 라이브러리 없음 (캔버스 직접 그림, 배경 지우기만 처음 쓸 때 받음). Firebase는 fb.js(모듈)가 window.decoFB로 제공
  */
 (() => {
@@ -727,7 +727,7 @@
       if (!stillHere() || myPick !== ch.id) return;
       // 앱 스티커 창과 같은 순서: 이모티콘(최근 것 먼저) → 얼굴 → 전신 · 의상
       const paths = [...myEmo.get(ch.id), ch.face, ...ch.bodies].filter((p, i, a) => p && a.indexOf(p) === i);
-      lazyGrid(grid, paths, fb, onPick, new Set(ch.bodies));
+      lazyGrid(grid, paths, fb, onPick, new Set([ch.face, ...ch.bodies]));   // 얼굴 · 전신 · 의상은 넣을 때 배경 자동 지움
       grid.appendChild(logoutLink(fb, acc, topRow, grid, onPick));
     }).catch(() => {
       if (!stillHere()) return;
@@ -769,7 +769,7 @@
           const u = await fb.imageUrl(p);
           let img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
           closeSheet();
-          // 전신 · 의상은 배경이 있는 그림이라 넣을 때 자동으로 지움 (앱과 같음). 실패하면 그대로
+          // 얼굴 · 전신 · 의상은 백업본에 배경이 있어서 넣을 때 자동으로 지움 (앱과 같음). 이미 투명하면 건너뜀, 실패하면 그대로
           if (autoBg && autoBg.has(p) && !hasAlphaCorner(img)) img = (await removeBgImage(img, 'other')) || img;
           if (onPick) onPick(img); else addImage(img, 'sticker');
         } catch (e) { toast(T.loadFail); }
