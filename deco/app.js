@@ -20,7 +20,7 @@
  *  4a단계 (2026-12-16) 내 캐릭터 불러오기 · 앱 받기 안내
  *  - 스티커 창 맨 앞 "내 캐릭터": 앱과 같은 Google 계정으로 로그인 → 앱이 백업한 이모티콘 · 얼굴 · 전신(의상)
  *  - 불러올 게 없으면 "앱에서 만드는 서비스예요. 앱을 받을까요?" → 기기에 맞는 스토어
- *  4b단계 (2026-12-16) 배경 지우기 (브라우저 안, bg.js): 사람 사진은 MediaPipe, 그 밖은 U²-Netp
+ *  4b단계 (2026-12-16) 배경 지우기 (브라우저 안, bg.js): U²-Netp + 가장자리 다듬기 (사람 사진도 같음, 12-16 비교 후 결정)
  *  - 사진 · 스티커 · 프레임 안 그림에 "배경 지우기" ↔ "배경 되돌리기", 내 캐릭터 얼굴 · 전신 · 의상은 넣을 때 자동
  *  외부 라이브러리 없음 (캔버스 직접 그림, 배경 지우기만 처음 쓸 때 받음). Firebase는 fb.js(모듈)가 window.decoFB로 제공
  */
@@ -770,7 +770,7 @@
           let img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
           closeSheet();
           // 얼굴 · 전신 · 의상은 백업본에 배경이 있어서 넣을 때 자동으로 지움 (앱과 같음). 이미 투명하면 건너뜀, 실패하면 그대로
-          if (autoBg && autoBg.has(p) && !hasAlphaCorner(img)) img = (await removeBgImage(img, 'other')) || img;
+          if (autoBg && autoBg.has(p) && !hasAlphaCorner(img)) img = (await removeBgImage(img)) || img;
           if (onPick) onPick(img); else addImage(img, 'sticker');
         } catch (e) { toast(T.loadFail); }
       };
@@ -1454,11 +1454,11 @@
   // ---------- 배경 지우기 ----------
   let bgBusy = false;
   /** 그림 하나의 배경을 지운 캔버스 (실패하면 null). 처리 중에는 안내를 띄워 둠 */
-  async function removeBgImage(img, kind) {
+  async function removeBgImage(img) {
     if (!window.DecoBG) { toast(T.bgFail); return null; }
     bgBusy = true;
-    toast(window.DecoBG.firstTime(kind) ? T.bgPreparing : T.bgWorking, 120000);
-    try { const r = await window.DecoBG.remove(img, kind); hideToast(); return r; }
+    toast(window.DecoBG.firstTime() ? T.bgPreparing : T.bgWorking, 120000);
+    try { const r = await window.DecoBG.remove(img); hideToast(); return r; }
     catch (e) { toast(T.bgFail); return null; }
     finally { bgBusy = false; }
   }
@@ -1490,9 +1490,7 @@
     }
     const base = fr ? (fr.src || fr.photo) : (it.src || it.img);
     if (!base) return;
-    // 사람 사진은 MediaPipe, 그 밖(스티커 · 캐릭터 · 프레임 안 스티커)은 U²-Netp
-    const kind = (it.kind === 'photo' || (fr && !fr.fit)) ? 'photo' : 'other';
-    const out = await removeBgImage(base, kind);
+    const out = await removeBgImage(base);
     if (!out || !st.items.includes(it)) return;
     const before = snap();
     holder.bgOrig = base;
