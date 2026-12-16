@@ -1925,7 +1925,7 @@
     const bar = el('div', 'consent');
     bar.appendChild(el('span', null, T.consentMsg + ' '));
     const a = el('a', null, T.privacy);
-    a.href = 'https://github.com/mwkang43/meemoticon_privacy' + (LANG === 'ko' ? '' : '#english-version');
+    a.href = 'https://mwkang43.github.io/meemoticon_privacy/' + (LANG === 'ko' ? '' : '#english-version');   // 앱 동의 창과 같은 방침 페이지
     a.target = '_blank'; a.rel = 'noopener';
     bar.firstChild.appendChild(a);
     const pick = (v) => {
