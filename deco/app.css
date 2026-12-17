@@ -130,6 +130,14 @@ button { font: inherit; color: inherit; border: 0; background: none; cursor: poi
 .mychip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; }
 .mychip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; background: #eee; }
 .cell.bad { opacity: .3; }
+/* 5b: 썸네일이 오기 전 자리 표시 · 도착하면 페이드 인 · 실패 ⚠ */
+.cell img { opacity: 0; transition: opacity .2s; }
+.cell img.in { opacity: 1; }
+.cell.wait { background: linear-gradient(90deg, #f0f0f3 25%, #e2e2ea 50%, #f0f0f3 75%); background-size: 200% 100%; animation: cellwait 1.2s linear infinite; }
+.cell.bad { position: relative; }
+.cell.bad::after { content: '⚠'; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #999; }
+@keyframes cellwait { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .cell.wait { animation: none; } .cell img { transition: none; } }
 .stores { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
 .storebtn { min-width: 140px; height: 44px; padding: 0 16px; border-radius: 22px; background: #111; color: #fff; font-size: 14px; font-weight: 600; }
 

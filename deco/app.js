@@ -33,6 +33,7 @@
  *    아이폰은 "⋯ → 외부 브라우저" 안내. 앱 안 브라우저에서 저장하면 그림을 띄워 "길게 눌러 저장"
  *  5b (2026-12-17) 무료 스티커 그림은 Cloudflare Worker(cdn.avaticon.app)로 받음 — 캐시 30일 + 퍼 가기 차단
  *  - 실패하면 그 그림만 Firebase 다운로드 주소로 다시 받음. 3번 실패하면 이번 방문은 Firebase로만 받음
+ *  - 썸네일 칸: 그림이 오기 전까지 반짝이는 자리 표시(.wait), 오면 페이드 인, 끝내 실패하면 흐린 ⚠(.bad)
  *  5단계 (2026-12-16) 공개 준비
  *  - GA4 (G-LERKS62W7X) 이벤트 8가지, 그림 내용은 절대 안 보냄. Consent Mode v2: EEA · 영국 · 스위스는 기본 거부 + 유럽 시간대면 동의 배너
  *  - 스토리 버튼 "인스타 스토리" (좁은 화면은 ↗만), 처음 누를 때 한 번 안내
@@ -786,6 +787,12 @@
   let cdnFails = 0;
   const cdnOn = () => cdnFails < 3;
   const cdnFailed = () => { cdnFails++; };
+  /** 썸네일 칸 상태: 오는 중 → 도착(페이드 인) / 실패 */
+  const cellWait = (cell, im) => {
+    cell.classList.add('wait');
+    im.addEventListener('load', () => { cell.classList.remove('wait'); im.classList.add('in'); });
+  };
+  const cellBad = (cell) => { cell.classList.remove('wait'); cell.classList.add('bad'); };
   const stkUrl = (ix, e) => (cdnOn() && e.tk ? `${CDN}${e.pack}/${e.id}.webp?t=${e.tk}` : stkDirect(ix, e));
   const thumbUrl = (ix, e) => (cdnOn() && e.tt ? `${CDN}thumb/${e.id}.webp?t=${e.tt}` : thumbDirect(ix, e));
   const packLabel = (p) => (PACKS[LANG] || PACKS.en)[p.id] || (p.name && (p.name[LANG] || p.name.en)) || p.id;
@@ -855,10 +862,11 @@
         (pickStyle ? inPack.filter((e) => e.style === pickStyle) : inPack).forEach((e) => {
           const b = el('button', 'cell');
           const im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = ''; im.src = thumbUrl(ix, e);
-          im.onerror = () => {   // 🆕 5b: CDN 실패 → 이 그림만 Firebase 주소로 한 번 더
-            if (im.dataset.fb || !im.src.startsWith(CDN)) return;
+          im.onerror = () => {   // 🆕 5b: CDN 실패 → 이 그림만 Firebase 주소로 한 번 더, 그래도 실패면 ⚠
+            if (im.dataset.fb || !im.src.startsWith(CDN)) { cellBad(b); return; }
             im.dataset.fb = '1'; cdnFailed(); im.src = thumbDirect(ix, e);
           };
+          cellWait(b, im);
           b.appendChild(im);
           b.onclick = () => { closeSheet(); addSticker(ix, e, onPick); };
           grid.appendChild(b);
@@ -947,10 +955,12 @@
       if (!en.isIntersecting) return;
       io.unobserve(en.target); load(en.target);
     }), { root: grid, rootMargin: '200px' }) : null;
-    const load = (cell) => fb.imageUrl(cell.dataset.p).then((u) => { cell.firstChild.src = u; }, () => { cell.classList.add('bad'); });
+    const load = (cell) => fb.imageUrl(cell.dataset.p).then((u) => { cell.firstChild.src = u; }, () => { cellBad(cell); });
     paths.forEach((p) => {
       const b = el('button', 'cell'); b.dataset.p = p;
       const im = el('img'); im.alt = ''; b.appendChild(im);
+      cellWait(b, im);
+      im.onerror = () => cellBad(b);
       b.onclick = async () => {
         try {
           const u = await fb.imageUrl(p);
