@@ -31,6 +31,8 @@
  *  4f단계 (2026-12-16) ↗ 스토리 공유 (공유 시트, 1080×1920으로 맞춤, 공유 시트가 없는 PC는 숨김)
  *  - 인스타 · 페북 · 카톡 · 라인 · 네이버 앱 안 브라우저: 카톡 · 라인은 외부 브라우저로 바로, 안드로이드는 크롬으로 열기 버튼,
  *    아이폰은 "⋯ → 외부 브라우저" 안내. 앱 안 브라우저에서 저장하면 그림을 띄워 "길게 눌러 저장"
+ *  5b (2026-12-17) 무료 스티커 그림은 Cloudflare Worker(cdn.avaticon.app)로 받음 — 캐시 30일 + 퍼 가기 차단
+ *  - 실패하면 그 그림만 Firebase 다운로드 주소로 다시 받음. 3번 실패하면 이번 방문은 Firebase로만 받음
  *  5단계 (2026-12-16) 공개 준비
  *  - GA4 (G-LERKS62W7X) 이벤트 8가지, 그림 내용은 절대 안 보냄. Consent Mode v2: EEA · 영국 · 스위스는 기본 거부 + 유럽 시간대면 동의 배너
  *  - 스토리 버튼 "인스타 스토리" (좁은 화면은 ↗만), 처음 누를 때 한 번 안내
@@ -776,8 +778,16 @@
     }
     return stkLoading;
   }
-  const stkUrl = (ix, e) => `${ix.base}${encodeURIComponent(`deco/free/${e.pack}/${e.id}.webp`)}?alt=media&token=${e.tk}`;
-  const thumbUrl = (ix, e) => `${ix.base}${encodeURIComponent(`deco/free/thumb/${e.id}.webp`)}?alt=media&token=${e.tt}`;
+  // Firebase 다운로드 주소 (대체용)
+  const stkDirect = (ix, e) => `${ix.base}${encodeURIComponent(`deco/free/${e.pack}/${e.id}.webp`)}?alt=media&token=${e.tk}`;
+  const thumbDirect = (ix, e) => `${ix.base}${encodeURIComponent(`deco/free/thumb/${e.id}.webp`)}?alt=media&token=${e.tt}`;
+  // 🆕 5b: Cloudflare Worker 주소 (캐시 · 퍼 가기 차단). 토큰이 없거나 CDN을 끈 경우는 Firebase 주소
+  const CDN = 'https://cdn.avaticon.app/';
+  let cdnFails = 0;
+  const cdnOn = () => cdnFails < 3;
+  const cdnFailed = () => { cdnFails++; };
+  const stkUrl = (ix, e) => (cdnOn() && e.tk ? `${CDN}${e.pack}/${e.id}.webp?t=${e.tk}` : stkDirect(ix, e));
+  const thumbUrl = (ix, e) => (cdnOn() && e.tt ? `${CDN}thumb/${e.id}.webp?t=${e.tt}` : thumbDirect(ix, e));
   const packLabel = (p) => (PACKS[LANG] || PACKS.en)[p.id] || (p.name && (p.name[LANG] || p.name.en)) || p.id;
   const styleLabel = (s) => (STYLES[LANG] || STYLES.en)[s] || s;
 
@@ -794,7 +804,13 @@
   async function addSticker(ix, e, onPick) {
     try {
       let im = imgCache.get(e.id);
-      if (!im) { toast(T.loading); im = await loadRemote(stkUrl(ix, e)); imgCache.set(e.id, im); }
+      if (!im) {
+        toast(T.loading);
+        const url = stkUrl(ix, e);
+        try { im = await loadRemote(url); }
+        catch (err) { if (!url.startsWith(CDN)) throw err; cdnFailed(); im = await loadRemote(stkDirect(ix, e)); }   // 🆕 5b 대체
+        imgCache.set(e.id, im);
+      }
       if (onPick) onPick(im); else addImage(im, 'sticker');
       hideToast();
       store.set(RECENT_STK, [e.id, ...store.get(RECENT_STK, []).filter((x) => x !== e.id)].slice(0, MAX_RECENT_STK));
@@ -839,6 +855,10 @@
         (pickStyle ? inPack.filter((e) => e.style === pickStyle) : inPack).forEach((e) => {
           const b = el('button', 'cell');
           const im = el('img'); im.loading = 'lazy'; im.decoding = 'async'; im.alt = ''; im.src = thumbUrl(ix, e);
+          im.onerror = () => {   // 🆕 5b: CDN 실패 → 이 그림만 Firebase 주소로 한 번 더
+            if (im.dataset.fb || !im.src.startsWith(CDN)) return;
+            im.dataset.fb = '1'; cdnFailed(); im.src = thumbDirect(ix, e);
+          };
           b.appendChild(im);
           b.onclick = () => { closeSheet(); addSticker(ix, e, onPick); };
           grid.appendChild(b);
