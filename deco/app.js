@@ -112,9 +112,9 @@
     ja: { heart: 'ハート', star: '星・キラキラ', fruit: 'フルーツ', animal: 'かわいい動物', flower: '花・植物', dessert: 'ベーカリー・スイーツ', drink: 'ドリンク・おやつ', doll: 'ぬいぐるみ', balloon: '風船', fashion: 'ファッション', accessory: 'アクセサリー', beauty: 'ビューティー', cozy: 'ほっこり', device: 'ガジェット', music: '音楽', art: '画材', stationery: '本・文房具', celebrate: 'お祝い・手紙', sea: '海', jewel: 'リボン・宝石・王冠', wing: '翼・天使', sky: '空・天気', face: 'フェイス', life: '日常', bubble: '吹き出し・ラベル', season: '季節・イベント', vehicle: '乗り物' },
   };
   const STYLES = {
-    ko: { puffy: '퍼피', doodle: '두들', pixel: '픽셀', chrome: '크롬', neon: '네온', photo: '실사', opal: '오팔', gem: '젬', kawaii: '귀여운' },
-    en: { puffy: 'Puffy', doodle: 'Doodle', pixel: 'Pixel', chrome: 'Chrome', neon: 'Neon', photo: 'Real', opal: 'Opal', gem: 'Gem', kawaii: 'Cute' },
-    ja: { puffy: 'パフィー', doodle: 'ドゥードル', pixel: 'ピクセル', chrome: 'クローム', neon: 'ネオン', photo: 'リアル', opal: 'オパール', gem: 'ジェム', kawaii: 'かわいい' },
+    ko: { puffy: '퍼피', doodle: '두들', pixel: '픽셀', chrome: '크롬', neon: '네온', photo: '실사', opal: '오팔', gem: '젬', kawaii: '귀여운', flag_sticker: '스티커', flag_pin: '핀 배지', flag_button: '버튼 배지', flag_hand: '손깃발' },
+    en: { puffy: 'Puffy', doodle: 'Doodle', pixel: 'Pixel', chrome: 'Chrome', neon: 'Neon', photo: 'Real', opal: 'Opal', gem: 'Gem', kawaii: 'Cute', flag_sticker: 'Sticker', flag_pin: 'Pin badge', flag_button: 'Button badge', flag_hand: 'Hand flag' },
+    ja: { puffy: 'パフィー', doodle: 'ドゥードル', pixel: 'ピクセル', chrome: 'クローム', neon: 'ネオン', photo: 'リアル', opal: 'オパール', gem: 'ジェム', kawaii: 'かわいい', flag_sticker: 'ステッカー', flag_pin: 'ピンバッジ', flag_button: '缶バッジ', flag_hand: '手旗' },
   };
   const LANG = (document.documentElement.lang || 'en').slice(0, 2);
   const T = STR[LANG] || STR.en;
@@ -849,6 +849,8 @@
         }
         const inPack = pickPack === RECENT ? recent : ix.items.filter((e) => e.pack === pickPack);
         const styles = pickPack === RECENT ? [] : ix.styles.filter((s) => inPack.some((e) => e.style === s));
+        // 🆕 12-17 서버 그림체 목록에 없는 그림체(국기 모양 등)도 묶음에 나온 순서대로 칩으로
+        if (pickPack !== RECENT) inPack.forEach((e) => { if (e.style && !styles.includes(e.style) && !ix.styles.includes(e.style)) styles.push(e.style); });
         if (pickStyle && !styles.includes(pickStyle)) pickStyle = null;
         styleRow.innerHTML = '';
         if (styles.length) {
